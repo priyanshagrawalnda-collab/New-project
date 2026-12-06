@@ -300,9 +300,9 @@
       let done=0,animating=false;
       function placeCar(d){const p=path.getPointAtLength(d),p2=path.getPointAtLength(Math.min(len,d+2));const angle=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI;car.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+angle+')');}
       function render(){
-        const finished=done===10,idx=Math.min(done,9),pct=done*10;
+        const finished=done===10,idx=Math.min(done,9);
         title.textContent=finished?'Destination reached · Welcome to the NHS':'Level '+String(idx+1).padStart(2,'0')+' · '+steps[idx].name;
-        count.textContent=done+' / 10';progress.style.width=pct+'%';
+        count.textContent=done+' / 10';
         status.textContent=finished?'Journey complete':done===0?'You are at the starting line':'You have marked complete '+done+' level'+(done===1?'':'s');
         distance.textContent=finished?'0 steps remaining':(10-done)+' step'+(10-done===1?'':'s')+' to destination';
         description.textContent=finished?'Mission accomplished! You have completed all ten levels on your NHS job journey.':steps[idx].desc;
