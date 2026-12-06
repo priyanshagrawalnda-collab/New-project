@@ -63,6 +63,15 @@
     @media(max-width:650px){.drive-map-wrap{padding:9px;border-radius:18px}.drive-map-top{align-items:flex-start;flex-direction:column;padding:9px 8px 12px}.drive-map-svg{min-width:650px;max-width:none;width:650px}.drive-map-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:8px}.map-key{padding:12px 8px 5px}}
     @media(prefers-reduced-motion:reduce){.map-car-motion{display:none}}
 
+    .journey-control{position:relative;margin:18px 2px 2px;padding:22px 24px;border-radius:20px;background:linear-gradient(135deg,#172c28,#29453b);color:#fff;box-shadow:0 16px 34px rgba(17,38,31,.22);border:1px solid rgba(255,255,255,.16)}
+    .journey-control-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.journey-kicker{font-size:9px;letter-spacing:.18em;font-weight:900;color:#e5c47f}.journey-control h3{font:800 21px Manrope;margin:6px 0 0;color:#fff}.journey-counter{text-align:right;min-width:74px}.journey-counter strong{display:block;font:900 24px Manrope;color:#f2d18b}.journey-counter span,.journey-meta{font-size:10px;color:#c4d3c9}
+    .journey-progress-track{height:9px;border-radius:99px;background:#ffffff24;margin:17px 0 9px;overflow:hidden}.journey-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#d6a64e,#ffe6a1);border-radius:99px;transition:width 1s ease}
+    .journey-meta{display:flex;justify-content:space-between;gap:12px}.journey-description{font-size:13px;line-height:1.7;color:#e6eee8;margin:16px 0}
+    .journey-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.journey-actions .btn{border:0;cursor:pointer}.journey-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:13px;border-top:1px solid #ffffff22;color:#c4d3c9;font-size:10px}.journey-foot button{background:none;border:0;color:#f2d18b;text-decoration:underline;cursor:pointer;font:inherit}
+    .toll-plaza{transition:filter .35s ease}.toll-plaza.is-current{filter:drop-shadow(0 0 13px #ffe29a) drop-shadow(0 8px 6px #172c2870);animation:activeToll 1.3s ease-in-out infinite alternate}.toll-plaza.is-passed{filter:drop-shadow(0 0 8px #80c99c)}.toll-plaza.is-passed .toll-barrier{opacity:.22}
+    @keyframes activeToll{from{translate:0 0}to{translate:0 -5px}}
+    #candidateCar{transition:filter .3s ease}
+    @media(max-width:650px){.journey-control{padding:17px 15px}.journey-control h3{font-size:17px}.journey-meta{font-size:9px}.journey-foot{align-items:flex-start;flex-direction:column}.journey-actions{flex-direction:column;align-items:stretch}.journey-actions .btn{width:100%;justify-content:center}}
     .nhs-roadmap{background:#fff}
     .nhs-roadmap .section-head{max-width:760px}
     .roadmap-note{background:#f4efe3;border:1px solid #e8dcc2;border-radius:15px;padding:16px 18px;color:#62553f;font-size:12px;margin:0 0 28px}
@@ -213,18 +222,19 @@
 <path d="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850" fill="none" stroke="#aeb8aa" stroke-width="100" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850" fill="none" stroke="url(#road3d)" stroke-width="82" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850" fill="none" stroke="#f4df9e" stroke-width="4" stroke-dasharray="22 20" stroke-linecap="round"/>
+<path id="journeyPath" d="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850" fill="none" stroke="transparent" stroke-width="1"/>
 <g font-family="Manrope,sans-serif" font-weight="800" fill="#fff" font-size="13" letter-spacing="2"><text x="150" y="220">START</text><text x="830" y="785">FINAL DESTINATION</text></g>
 <!-- Each illustrated toll plaza is one milestone -->
-<g class="toll-plaza" transform="translate(250 170)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">1</text></g>
-<g class="toll-plaza" transform="translate(560 170)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">2</text></g>
-<g class="toll-plaza" transform="translate(875 170)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">3</text></g>
-<g class="toll-plaza" transform="translate(950 410)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">4</text></g>
-<g class="toll-plaza" transform="translate(650 410)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">5</text></g>
-<g class="toll-plaza" transform="translate(330 410)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">6</text></g>
-<g class="toll-plaza" transform="translate(260 650)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">7</text></g>
-<g class="toll-plaza" transform="translate(570 650)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">8</text></g>
-<g class="toll-plaza" transform="translate(880 650)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">9</text></g>
-<g class="toll-plaza" transform="translate(920 830)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">10</text></g>
+<g class="toll-plaza" data-toll="1" transform="translate(250 170)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">1</text></g>
+<g class="toll-plaza" data-toll="2" transform="translate(560 170)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">2</text></g>
+<g class="toll-plaza" data-toll="3" transform="translate(875 170)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">3</text></g>
+<g class="toll-plaza" data-toll="4" transform="translate(950 410)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">4</text></g>
+<g class="toll-plaza" data-toll="5" transform="translate(650 410)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">5</text></g>
+<g class="toll-plaza" data-toll="6" transform="translate(330 410)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">6</text></g>
+<g class="toll-plaza" data-toll="7" transform="translate(260 650)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">7</text></g>
+<g class="toll-plaza" data-toll="8" transform="translate(570 650)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">8</text></g>
+<g class="toll-plaza" data-toll="9" transform="translate(880 650)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">9</text></g>
+<g class="toll-plaza" data-toll="10" transform="translate(920 830)"><use href="#toll"/><circle cy="-54" r="20" fill="#fff" stroke="#c69e5d" stroke-width="5"/><text y="-48" text-anchor="middle" font-size="17" font-weight="900" fill="#203a32">10</text></g>
 <!-- Task signboards beside the road -->
 <g font-family="Manrope,sans-serif">
  <g><rect x="70" y="28" width="275" height="76" rx="13" fill="#fff" stroke="#d5dfd1"/><text x="88" y="58" font-size="15" font-weight="900" fill="#203a32">1 · Find a vacancy</text><text x="88" y="81" font-size="11" fill="#68796e">NHS Jobs and Trac search</text></g>
@@ -239,17 +249,25 @@
  <g><rect x="440" y="815" width="300" height="65" rx="13" fill="#fff" stroke="#d5dfd1"/><text x="458" y="842" font-size="15" font-weight="900" fill="#203a32">10 · Ready to join</text><text x="458" y="863" font-size="11" fill="#68796e">Contract, start date and induction</text></g>
 </g>
 <!-- Candidate's cartoon car travelling along the road -->
-<g class="map-car-motion"><g class="map-car">
+<g id="candidateCar" class="map-car-motion"><g class="map-car">
  <ellipse cx="0" cy="16" rx="31" ry="8" fill="#18251f" opacity=".35"/><rect x="-27" y="-13" width="54" height="27" rx="9" fill="url(#car3d)" stroke="#fff4d6" stroke-width="3"/>
  <path d="M-13 -11L-8 -21H12L19 -11Z" fill="#fff0c4" stroke="#fff" stroke-width="2"/>
  <rect x="-8" y="-18" width="17" height="9" rx="3" fill="#77a6a5" stroke="#d8f0eb" stroke-width="1"/>
  <circle cx="-16" cy="13" r="6" fill="#24322e"/><circle cx="17" cy="13" r="6" fill="#24322e"/>
  <circle cx="-16" cy="13" r="2" fill="#d9e0d8"/><circle cx="17" cy="13" r="2" fill="#d9e0d8"/>
- <animateMotion dur="42s" repeatCount="indefinite" rotate="auto" path="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850"/>
+ 
 </g></g>
 <g><rect x="35" y="840" width="360" height="36" rx="12" fill="#fff" stroke="#d5dfd1"/><text x="52" y="863" font-size="11" font-weight="900" fill="#50675a">🚗 YOU ARE THE DRIVER · EACH TOLL = ONE STEP</text></g>
 </svg>
           </div>
+<div class="journey-control" id="journeyControl" aria-live="polite">
+ <div class="journey-control-head"><div><span class="journey-kicker">YOUR LIVE JOURNEY</span><h3 id="journeyTitle">Toll 1 · Find a vacancy</h3></div><div class="journey-counter"><strong id="journeyCount">0 / 10</strong><span>tolls passed</span></div></div>
+ <div class="journey-progress-track"><div class="journey-progress-fill" id="journeyProgress"></div></div>
+ <div class="journey-meta"><span id="journeyStatus">You are at the starting line</span><span id="journeyDistance">10 steps to destination</span></div>
+ <p id="journeyDescription" class="journey-description">Search for a suitable NHS vacancy. Compare the role, location, hours and closing date.</p>
+ <div id="journeyActions" class="journey-actions"><a class="btn btn-dark" href="https://www.trac.jobs/" target="_blank" rel="noopener">Open Trac Jobs ↗</a><button class="btn btn-gold" id="completeJourneyStep" type="button">Complete step &amp; drive on <span>→</span></button></div>
+ <div class="journey-foot"><span>🚗 Your car moves only when you complete a step.</span><button type="button" id="resetJourney">Reset journey ↺</button></div>
+</div>
           <div class="map-key"><span><b>🚗 Your journey:</b> the car follows the route from start to finish</span><span><b>10 toll plazas:</b> pass each gate by completing its task</span></div>
         </div>
         <div class="roadmap-outcomes">
@@ -308,6 +326,48 @@
     const search=document.getElementById('resourceSearch');
     search.addEventListener('input',()=>{const q=search.value.toLowerCase().trim();let count=0;document.querySelectorAll('.resource').forEach(card=>{const match=(card.dataset.search+' '+card.innerText).toLowerCase().includes(q);card.classList.toggle('hidden',!match);if(match)count++;});document.getElementById('noResults').style.display=count?'none':'block';});
     document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();const data=new FormData(e.currentTarget);document.getElementById('formMessage').style.display='block';document.getElementById('formMessage').textContent='Preview only: your enquiry has not been sent or stored. A secure form connection is needed before this can go live.';});
+    // Interactive NHS road trip: the candidate car advances only after a step is completed.
+    (function(){
+      const svg=document.querySelector('.toll-road-svg'),path=document.getElementById('journeyPath'),car=document.getElementById('candidateCar');
+      const title=document.getElementById('journeyTitle'),count=document.getElementById('journeyCount'),progress=document.getElementById('journeyProgress'),status=document.getElementById('journeyStatus'),distance=document.getElementById('journeyDistance'),description=document.getElementById('journeyDescription'),actions=document.getElementById('journeyActions'),complete=document.getElementById('completeJourneyStep'),reset=document.getElementById('resetJourney');
+      if(!svg||!path||!car||!complete)return;
+      const steps=[
+       {name:'Find a vacancy',desc:'Search NHS Jobs and Trac. Shortlist roles that match your skills, preferred location, hours and closing date.',link:true},
+       {name:'Check eligibility',desc:'Read the person specification. Check essential criteria, qualifications, registration, experience and any sponsorship information.'},
+       {name:'Prepare your evidence',desc:'Gather your employment history, education, training, references and real examples that prove you meet the criteria.'},
+       {name:'Complete the application',desc:'Fill in every section accurately. Tailor your supporting information to the person specification and use clear examples.'},
+       {name:'Submit on time',desc:'Proofread the full form, check dates and contact details, then submit before the vacancy deadline. Save a copy.'},
+       {name:'Shortlisting',desc:'The recruiting team reviews applications against the criteria. Keep checking your email and recruitment portal for updates.'},
+       {name:'Interview / assessment',desc:'Prepare STAR examples, role-specific knowledge and the Trust values. Check the interview format and joining instructions.'},
+       {name:'Conditional offer',desc:'Read the offer carefully and respond to the recruiting team. Confirm any conditions and requested documents.'},
+       {name:'Pre-employment checks',desc:'Complete the checks requested by the employer, which may include identity, right to work, references, qualifications and occupational health.'},
+       {name:'Ready to join',desc:'Review your contract, confirm your start date and prepare for induction. You have reached your NHS destination.'}
+      ];
+      const tolls=[...document.querySelectorAll('.toll-plaza')];
+      const len=path.getTotalLength();
+      function nearestLength(x,y){let best=0,dist=Infinity;for(let d=0;d<=len;d+=2){const p=path.getPointAtLength(d),q=(p.x-x)**2+(p.y-y)**2;if(q<dist){dist=q;best=d;}}return best;}
+      const checkpoints=[0,...tolls.map(t=>{const m=t.getAttribute('transform').match(/translate\(([-\d.]+)[ ,]([-\d.]+)/);return nearestLength(+m[1],+m[2]);})];
+      let done=0,animating=false;
+      function placeCar(d){const p=path.getPointAtLength(d),p2=path.getPointAtLength(Math.min(len,d+2));const angle=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI;car.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+angle+')');}
+      function render(){
+        const finished=done===10,idx=Math.min(done,9),pct=done*10;
+        title.textContent=finished?'Destination reached · Welcome to the NHS':'Toll '+(idx+1)+' · '+steps[idx].name;
+        count.textContent=done+' / 10';progress.style.width=pct+'%';
+        status.textContent=finished?'Journey complete':done===0?'You are at the starting line':'You have passed '+done+' toll'+(done===1?'':'s');
+        distance.textContent=finished?'0 steps remaining':(10-done)+' step'+(10-done===1?'':'s')+' to destination';
+        description.textContent=finished?'Brilliant work. You have completed all ten milestones on your NHS job journey.':steps[idx].desc;
+        tolls.forEach((t,i)=>{t.classList.toggle('is-passed',i<done);t.classList.toggle('is-current',i===done);});
+        if(finished){actions.innerHTML='<span class="journey-finish">🏁 You reached the destination!</span>';return;}
+        if(done===0){actions.innerHTML='<a class="btn btn-dark" href="https://www.trac.jobs/" target="_blank" rel="noopener">Open Trac Jobs ↗</a><button class="btn btn-gold" id="completeJourneyStep" type="button">Complete step &amp; drive on →</button>';}
+        else{actions.innerHTML='<button class="btn btn-gold" id="completeJourneyStep" type="button">Complete step &amp; drive on →</button>';}
+        document.getElementById('completeJourneyStep').addEventListener('click',advance);
+      }
+      function advance(){if(animating||done>=10)return;animating=true;const from=checkpoints[done],to=checkpoints[done+1],start=performance.now(),duration=1900;function frame(now){const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,3);placeCar(from+(to-from)*ease);if(t<1)requestAnimationFrame(frame);else{done++;animating=false;try{localStorage.setItem('ggpNhsRoadProgress',String(done));}catch(e){}render();}}requestAnimationFrame(frame);}
+      complete.addEventListener('click',advance);
+      reset.addEventListener('click',()=>{if(animating)return;done=0;try{localStorage.removeItem('ggpNhsRoadProgress');}catch(e){}placeCar(checkpoints[0]);render();});
+      try{const saved=Number(localStorage.getItem('ggpNhsRoadProgress'));if(Number.isInteger(saved)&&saved>=0&&saved<=10)done=saved;}catch(e){}
+      placeCar(checkpoints[done]);render();
+    })();
     document.getElementById('year').textContent=new Date().getFullYear();
   </script>
 </body>
