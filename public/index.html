@@ -29,6 +29,28 @@
     @media(max-width:760px){.container{width:min(100% - 32px,560px)}.topline .container{justify-content:center}.topline .top-right{display:none}.nav{height:68px}.menu-btn{display:block}.navlinks{display:none;position:absolute;left:16px;right:16px;top:68px;background:white;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:16px;padding:16px;flex-direction:column;align-items:stretch;gap:0}.navlinks.open{display:flex}.navlinks a{padding:12px 8px;border-bottom:1px solid #f1eee7;font-size:13px}.nav-actions .btn{display:none}.hero{padding:66px 0 60px}.hero-grid{grid-template-columns:1fr}.hero-art{min-height:330px;margin-top:5px}.globe{width:285px}.float-one{right:0;top:20px}.float-two{left:0;bottom:20px}.hero-stats{gap:18px;justify-content:space-between}.hero-stats strong{font-size:18px}.section{padding:72px 0}.intro-grid,.founder-grid,.creator-grid,.contact-grid{grid-template-columns:1fr;gap:28px}.intro-aside{min-height:240px}.cards,.resource-list{grid-template-columns:1fr}.academy-grid{grid-template-columns:1fr}.academy-foot,.cta-inner,.footer-main{flex-direction:column;align-items:flex-start}.resource-top{align-items:flex-start;flex-direction:column}.resource-search{width:100%}.founder-visual{min-height:300px;order:2}.founder-copy{order:1}.creator-quote{min-height:220px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.footer-bottom{flex-direction:column}.section-head{margin-bottom:30px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 
+
+    .drive-map-wrap{background:linear-gradient(145deg,#e8efe5,#f5f1e7);border:1px solid #dce4d8;border-radius:26px;padding:18px;overflow:hidden;box-shadow:0 18px 50px rgba(30,55,42,.08)}
+    .drive-map-top{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:8px 10px 18px}
+    .drive-map-top strong{font:800 13px Manrope;color:#203a32;letter-spacing:.04em}
+    .drive-map-top span{font-size:10px;color:#64766c}
+    .drive-map-svg{display:block;width:100%;height:auto;border-radius:18px;background:#dfe9dc}
+    .map-stop{fill:#fff;stroke:#b38e51;stroke-width:5}
+    .map-stop-num{font:800 17px Manrope;fill:#182b27;text-anchor:middle;dominant-baseline:central}
+    .map-card{fill:#fff;stroke:#d6dfd3;stroke-width:1.5}
+    .map-card-title{font:800 15px Manrope;fill:#203a32}
+    .map-card-copy{font:11px "DM Sans",sans-serif;fill:#69796f}
+    .map-small{font:800 10px Manrope;letter-spacing:2px;fill:#64766c}
+    .map-car{filter:drop-shadow(0 5px 4px #1c2d2850)}
+    .map-car-body{fill:#c69e5d;stroke:#fff;stroke-width:2}
+    .map-car-window{fill:#243a42}
+    .map-road-label{font:800 11px Manrope;letter-spacing:2px;fill:#f8f5ec}
+    .map-key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:14px 10px 4px;color:#607268;font-size:10px}
+    .map-key b{color:#203a32}
+    .roadmap-grid{display:none}
+    @media(max-width:650px){.drive-map-wrap{padding:9px;border-radius:18px}.drive-map-top{align-items:flex-start;flex-direction:column;padding:9px 8px 12px}.drive-map-svg{min-width:650px;max-width:none;width:650px}.drive-map-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:8px}.map-key{padding:12px 8px 5px}}
+    @media(prefers-reduced-motion:reduce){.map-car-motion{display:none}}
+
     .nhs-roadmap{background:#fff}
     .nhs-roadmap .section-head{max-width:760px}
     .roadmap-note{background:#f4efe3;border:1px solid #e8dcc2;border-radius:15px;padding:16px 18px;color:#62553f;font-size:12px;margin:0 0 28px}
@@ -139,34 +161,67 @@
       </div>
     </section>
 
+
     <section class="section nhs-roadmap" id="nhs-roadmap">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">UK healthcare careers</span>
-          <h2>Your NHS job application, mapped step by step.</h2>
-          <p>A practical overview of the usual recruitment journey — from finding a vacancy to starting your new role. The exact process can vary by NHS Trust and vacancy.</p>
+          <h2>Your NHS job journey. One road, ten milestones.</h2>
+          <p>Imagine you are the driver. Each stop is a task to complete on your way from searching for a vacancy to starting your new NHS role.</p>
         </div>
-        <div class="roadmap-note"><strong>Before you apply:</strong> Read the full job description and person specification. Check essential criteria, required registration or qualifications, location, hours, salary and whether the employer can consider visa sponsorship for that particular vacancy. Never assume sponsorship is available.</div>
-        <div class="roadmap-grid">
-          <article class="roadmap-step"><h3>Find the right vacancy</h3><p>Search NHS Jobs, Trac and individual NHS Trust careers pages. Use suitable job titles, bands, departments and locations.</p></article>
-          <article class="roadmap-step"><h3>Check the criteria</h3><p>Compare your experience and qualifications with every essential and desirable criterion. Check registration, right-to-work and sponsorship wording where relevant.</p></article>
-          <article class="roadmap-step"><h3>Prepare your evidence</h3><p>Update your employment history, education, training and references. Prepare examples that show your skills, achievements and NHS values.</p></article>
-          <article class="roadmap-step"><h3>Complete the application</h3><p>Create or sign in to your account, complete each section accurately and write tailored supporting information against the person specification.</p></article>
-          <article class="roadmap-step"><h3>Submit before the deadline</h3><p>Proofread dates, details and answers, check that all required sections are complete, then submit. Save a copy of your application.</p></article>
-          <article class="roadmap-step"><h3>Shortlisting decision</h3><p>The recruiting team assesses applications against the advertised criteria. If shortlisted, you will usually receive an interview or assessment invitation.</p></article>
-          <article class="roadmap-step"><h3>Interview or assessment</h3><p>Accept the invitation and prepare role-specific examples using the STAR approach. Research the Trust, department, role and values.</p></article>
-          <article class="roadmap-step"><h3>Conditional job offer</h3><p>If selected, read the offer carefully. It is normally conditional until the required pre-employment checks are completed.</p></article>
-          <article class="roadmap-step"><h3>Pre-employment checks</h3><p>Complete identity and right-to-work checks, references, qualification verification and Occupational Health. DBS and professional registration checks apply where required.</p></article>
-          <article class="roadmap-step"><h3>Contract and start date</h3><p>Once checks are satisfactory, agree your start date, review and sign your contract, and prepare for local induction.</p></article>
+        <div class="roadmap-note"><strong>Before you set off:</strong> Read the job description and person specification carefully. Check essential criteria, qualifications, registration, salary, location and whether sponsorship is available for that specific vacancy.</div>
+        <div class="drive-map-wrap">
+          <div class="drive-map-top"><strong>THE NHS APPLICATION ROAD TRIP</strong><span>Follow the numbered stops · Complete each task before moving ahead</span></div>
+          <div class="drive-map-scroll">
+          <svg class="drive-map-svg" viewBox="0 0 1200 900" role="img" aria-labelledby="nhsMapTitle nhsMapDesc">
+            <title id="nhsMapTitle">NHS job application road map with ten stops</title>
+            <desc id="nhsMapDesc">A winding road takes a candidate's car through ten milestones, from finding a vacancy to joining an NHS team.</desc>
+            <defs>
+              <pattern id="mapGrass" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="8" cy="10" r="2" fill="#c8d8c5"/><circle cx="31" cy="30" r="2" fill="#c8d8c5"/></pattern>
+            </defs>
+            <rect width="1200" height="900" fill="#e3ecdf"/><rect width="1200" height="900" fill="url(#mapGrass)"/>
+            <g fill="#c9d9c5" opacity=".75"><path d="M0 250Q180 190 300 260T600 250V300H0Z"/><path d="M700 0Q820 120 1200 50V100Q900 180 700 70Z"/><path d="M0 700Q180 640 370 710T700 700V760H0Z"/><path d="M850 820Q1010 730 1200 790V850Q1000 900 850 870Z"/></g>
+            <g fill="#b5cbb2"><circle cx="70" cy="70" r="16"/><circle cx="1120" cy="80" r="20"/><circle cx="1080" cy="770" r="18"/><circle cx="70" cy="800" r="19"/><circle cx="570" cy="80" r="13"/><circle cx="570" cy="800" r="16"/></g>
+            <path d="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850" fill="none" stroke="#64716b" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850" fill="none" stroke="#343f3b" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850" fill="none" stroke="#e9d9a9" stroke-width="3" stroke-dasharray="18 18" stroke-linecap="round"/>
+            <text x="160" y="220" class="map-road-label">START</text><text x="860" y="790" class="map-road-label">FINISH LINE</text>
+            <g>
+              <rect class="map-card" x="55" y="28" width="260" height="92" rx="15"/><circle class="map-stop" cx="150" cy="170" r="23"/><text class="map-stop-num" x="150" y="170">1</text><text class="map-card-title" x="76" y="62">Find a vacancy</text><text class="map-card-copy" x="76" y="86">Search NHS Jobs, Trac &amp; Trust sites</text>
+              <rect class="map-card" x="360" y="28" width="275" height="92" rx="15"/><circle class="map-stop" cx="480" cy="170" r="23"/><text class="map-stop-num" x="480" y="170">2</text><text class="map-card-title" x="382" y="62">Check the criteria</text><text class="map-card-copy" x="382" y="86">Person spec, eligibility &amp; sponsorship</text>
+              <rect class="map-card" x="760" y="28" width="300" height="92" rx="15"/><circle class="map-stop" cx="900" cy="170" r="23"/><text class="map-stop-num" x="900" y="170">3</text><text class="map-card-title" x="782" y="62">Prepare your evidence</text><text class="map-card-copy" x="782" y="86">CV, work history &amp; examples</text>
+              <rect class="map-card" x="850" y="450" width="290" height="92" rx="15"/><circle class="map-stop" cx="1000" cy="410" r="23"/><text class="map-stop-num" x="1000" y="410">4</text><text class="map-card-title" x="872" y="485">Complete the form</text><text class="map-card-copy" x="872" y="509">Tailor supporting information</text>
+              <rect class="map-card" x="500" y="450" width="275" height="92" rx="15"/><circle class="map-stop" cx="700" cy="410" r="23"/><text class="map-stop-num" x="700" y="410">5</text><text class="map-card-title" x="522" y="485">Submit on time</text><text class="map-card-copy" x="522" y="509">Proofread &amp; save your application</text>
+              <rect class="map-card" x="80" y="450" width="285" height="92" rx="15"/><circle class="map-stop" cx="350" cy="410" r="23"/><text class="map-stop-num" x="350" y="410">6</text><text class="map-card-title" x="102" y="485">Shortlisting</text><text class="map-card-copy" x="102" y="509">Employer checks your application</text>
+              <rect class="map-card" x="55" y="700" width="285" height="92" rx="15"/><circle class="map-stop" cx="190" cy="650" r="23"/><text class="map-stop-num" x="190" y="650">7</text><text class="map-card-title" x="77" y="735">Interview / assessment</text><text class="map-card-copy" x="77" y="759">Prepare STAR examples &amp; Trust values</text>
+              <rect class="map-card" x="400" y="700" width="285" height="92" rx="15"/><circle class="map-stop" cx="550" cy="650" r="23"/><text class="map-stop-num" x="550" y="650">8</text><text class="map-card-title" x="422" y="735">Conditional offer</text><text class="map-card-copy" x="422" y="759">Read offer &amp; next steps carefully</text>
+              <rect class="map-card" x="760" y="700" width="300" height="92" rx="15"/><circle class="map-stop" cx="900" cy="650" r="23"/><text class="map-stop-num" x="900" y="650">9</text><text class="map-card-title" x="782" y="735">Pre-employment checks</text><text class="map-card-copy" x="782" y="759">ID, right to work, references &amp; OH</text>
+              <rect class="map-card" x="820" y="28" width="320" height="92" rx="15" opacity="0"/><circle class="map-stop" cx="850" cy="830" r="23"/><text class="map-stop-num" x="850" y="830">10</text>
+              <rect class="map-card" x="500" y="28" width="275" height="92" rx="15" opacity="0"/>
+            </g>
+            <g transform="translate(0 0)">
+              <rect class="map-card" x="700" y="28" width="300" height="92" rx="15"/><text class="map-card-title" x="722" y="62">Get ready to join</text><text class="map-card-copy" x="722" y="86">Contract, start date &amp; induction</text>
+            </g>
+            <g class="map-car-motion">
+              <g class="map-car">
+                <rect class="map-car-body" x="-24" y="-13" width="48" height="26" rx="8"/>
+                <rect class="map-car-window" x="-12" y="-9" width="24" height="18" rx="5"/>
+                <circle cx="-14" cy="13" r="5" fill="#172338"/><circle cx="14" cy="13" r="5" fill="#172338"/>
+                <animateMotion dur="28s" repeatCount="indefinite" rotate="auto" path="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850"/>
+              </g>
+            </g>
+            <g><rect x="40" y="830" width="310" height="42" rx="12" fill="#fff" opacity=".92"/><text x="58" y="856" class="map-small">YOU'RE THE DRIVER — KEEP MOVING FORWARD</text></g>
+          </svg>
+          </div>
+          <div class="map-key"><span><b>🚗 Your journey:</b> the car follows the route from start to finish</span><span><b>10 stops:</b> each numbered marker is an application task</span></div>
         </div>
         <div class="roadmap-outcomes">
-          <div class="roadmap-outcome success"><strong>✓ If you are successful</strong><p>Conditional offer → pre-employment checks → contract and start date → induction.</p></div>
-          <div class="roadmap-outcome unsuccessful"><strong>↻ If you are not shortlisted or selected</strong><p>Read the outcome message, request feedback where available, strengthen your evidence and apply for another suitable vacancy.</p></div>
+          <div class="roadmap-outcome success"><strong>✓ Destination reached</strong><p>Checks completed → contract → start date → welcome and induction into your NHS team.</p></div>
+          <div class="roadmap-outcome unsuccessful"><strong>↻ Another route is always possible</strong><p>If you are not shortlisted or selected, use feedback where available, strengthen your application and try another suitable vacancy.</p></div>
         </div>
         <div class="roadmap-links">
           <a class="btn btn-dark" href="https://www.jobs.nhs.uk/candidate/search" target="_blank" rel="noopener">Search NHS Jobs ↗</a>
           <a class="btn btn-light" href="https://www.trac.jobs/" target="_blank" rel="noopener">Open Trac ↗</a>
-          <a class="btn btn-light" href="https://faq.nhsbsa.nhs.uk/knowledgebase/article/KA-25614/en-us" target="_blank" rel="noopener">NHS Jobs applicant guide ↗</a>
         </div>
         <p style="font-size:10px;margin-top:18px">General guidance only. Recruitment steps and checks differ between employers and roles. Always follow the instructions in the vacancy and from the recruiting Trust.</p>
       </div>
