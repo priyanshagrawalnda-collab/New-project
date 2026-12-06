@@ -192,7 +192,7 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">UK healthcare careers</span>
-          <h2>Your NHS job journey — drive through 10 toll gates.</h2>
+          <h2>Your NHS job journey — a self-guided mission map.</h2>
           <p>You are the driver. Your car travels along a cartoon road, and every toll plaza is one step to complete before moving towards your NHS job.</p>
         </div>
         <div class="roadmap-note"><strong>Before you set off:</strong> Read the job description and person specification carefully. Check essential criteria, qualifications, registration, salary, location and whether sponsorship is available for that specific vacancy.</div>
@@ -212,10 +212,10 @@
           </div>
 <div class="journey-control" id="journeyControl" aria-live="polite">
  <div class="journey-control-head"><div><span class="journey-kicker">YOUR SELF-GUIDED CHECKLIST</span><h3 id="journeyTitle">Level 01 · Find a vacancy</h3></div><div class="journey-counter"><strong id="journeyCount">0 / 10</strong><span>levels marked complete</span></div></div>
- <div class="journey-progress-track"><div class="journey-progress-fill" id="journeyProgress"></div></div>
+ 
  <div class="journey-meta"><span id="journeyStatus">You are at the starting line</span><span id="journeyDistance">10 steps to destination</span></div>
  <p id="journeyDescription" class="journey-description">Search for a suitable NHS vacancy. Compare the role, location, hours and closing date.</p>
- <div id="journeyActions" class="journey-actions"><a class="btn btn-dark" href="https://www.trac.jobs/" target="_blank" rel="noopener">Open Trac Jobs ↗</a><button class="btn btn-gold" id="completeJourneyStep" type="button">Mark level complete &amp; continue <span>→</span></button></div>
+ <div id="journeyActions" class="journey-actions"><button class="btn btn-gold" id="completeJourneyStep" type="button">Mark level complete &amp; continue <span>→</span></button></div>
  <div class="journey-foot"><span>🚗 This is a self-guided checklist. You mark levels complete yourself; we cannot track or verify your real NHS/Trac application status.</span><button type="button" id="resetJourney">Reset journey ↺</button></div>
 </div>
           <div class="map-key"><span><b>Self-guided:</b> move forward when you are ready</span><span><b>10 levels:</b> a guide to the recruitment journey</span></div>
@@ -226,7 +226,7 @@
         </div>
         <div class="roadmap-links">
           <a class="btn btn-dark" href="https://www.jobs.nhs.uk/candidate/search" target="_blank" rel="noopener">Search NHS Jobs ↗</a>
-          <a class="btn btn-light" href="https://www.trac.jobs/" target="_blank" rel="noopener">Open Trac ↗</a>
+          
         </div>
         <p style="font-size:10px;margin-top:18px">General guidance only. Recruitment steps and checks differ between employers and roles. Always follow the instructions in the vacancy and from the recruiting Trust.</p>
       </div>
@@ -308,7 +308,7 @@
         description.textContent=finished?'Mission accomplished! You have completed all ten levels on your NHS job journey.':steps[idx].desc;
         tolls.forEach((t,i)=>{t.classList.toggle('is-passed',i<done);t.classList.toggle('is-current',i===done);});
         if(finished){actions.innerHTML='<span class="journey-finish">🏁 You reached the destination!</span>';return;}
-        if(done===0){actions.innerHTML='<a class="btn btn-dark" href="https://www.trac.jobs/" target="_blank" rel="noopener">Open Trac Jobs ↗</a><button class="btn btn-gold" id="completeJourneyStep" type="button">Mark level complete &amp; continue →</button>';}
+        if(done===0){actions.innerHTML='<button class="btn btn-gold" id="completeJourneyStep" type="button">Mark level complete &amp; continue →</button>';}
         else{actions.innerHTML='<button class="btn btn-gold" id="completeJourneyStep" type="button">Mark level complete &amp; continue →</button>';}
         document.getElementById('completeJourneyStep').addEventListener('click',advance);
       }
