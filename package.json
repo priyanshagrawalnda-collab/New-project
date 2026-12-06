@@ -5,7 +5,8 @@
   "description": "Global Platform — education and career guidance website",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "build": "echo \"Static website: no compilation step required\""
   },
   "devDependencies": {
     "wrangler": "^4.148.0"
