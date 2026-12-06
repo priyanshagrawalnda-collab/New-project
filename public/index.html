@@ -30,11 +30,23 @@
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 
 
-    .drive-map-wrap{background:linear-gradient(145deg,#e8efe5,#f5f1e7);border:1px solid #dce4d8;border-radius:26px;padding:18px;overflow:hidden;box-shadow:0 18px 50px rgba(30,55,42,.08)}
-    .drive-map-top{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:8px 10px 18px}
-    .drive-map-top strong{font:800 13px Manrope;color:#203a32;letter-spacing:.04em}
+    .drive-map-wrap{position:relative;background:linear-gradient(145deg,#f7f2e7,#dce9dc 48%,#f7f1e5);border:1px solid #d4dfd2;border-radius:28px;padding:18px;overflow:hidden;box-shadow:0 28px 70px rgba(25,48,38,.18),inset 0 1px 0 #fff}
+    .drive-map-wrap:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 18% 0%,rgba(255,255,255,.8),transparent 42%),linear-gradient(120deg,transparent 30%,rgba(255,255,255,.22),transparent 70%);pointer-events:none}
+    .drive-map-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:15px;padding:8px 10px 18px}
+    .drive-map-top strong{font:800 13px Manrope;color:#203a32;letter-spacing:.07em}
     .drive-map-top span{font-size:10px;color:#64766c}
-    .drive-map-svg{display:block;width:100%;height:auto;border-radius:18px;background:#dfe9dc}
+    .drive-map-svg{position:relative;display:block;width:100%;height:auto;border-radius:19px;background:#dfe9dc;box-shadow:0 18px 36px rgba(27,49,39,.2),0 3px 0 rgba(255,255,255,.85);transform:perspective(1400px) rotateX(2deg);transform-origin:center bottom}
+    .toll-plaza{filter:drop-shadow(0 9px 6px rgba(30,42,34,.28));transform-box:fill-box;transform-origin:center;animation:tollFloat 4s ease-in-out infinite}
+    .toll-plaza:nth-of-type(odd){animation-delay:-1.5s}
+    .map-car-motion{filter:drop-shadow(0 10px 5px rgba(12,24,20,.38))}
+    .map-car{transform-box:fill-box;transform-origin:center;animation:carBounce .55s ease-in-out infinite alternate}
+    @keyframes tollFloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
+    @keyframes carBounce{from{translate:0 0}to{translate:0 -2px}}
+    .map-key{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:14px 10px 4px;color:#607268;font-size:10px}
+    .map-key b{color:#203a32}
+    .roadmap-grid{display:none}
+    @media(max-width:650px){.drive-map-wrap{padding:9px;border-radius:18px}.drive-map-top{align-items:flex-start;flex-direction:column;padding:9px 8px 12px}.drive-map-svg{min-width:650px;max-width:none;width:650px;transform:none}.drive-map-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:8px}.map-key{padding:12px 8px 5px}}
+    @media(prefers-reduced-motion:reduce){.map-car-motion,.toll-plaza,.map-car{animation:none!important}}
     .map-stop{fill:#fff;stroke:#b38e51;stroke-width:5}
     .map-stop-num{font:800 17px Manrope;fill:#182b27;text-anchor:middle;dominant-baseline:central}
     .map-card{fill:#fff;stroke:#d6dfd3;stroke-width:1.5}
@@ -179,13 +191,27 @@
 <defs>
  <pattern id="mapGrass" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="8" cy="10" r="2" fill="#c2d6bd"/><circle cx="32" cy="30" r="2" fill="#c2d6bd"/></pattern>
  <g id="tree"><rect x="-4" y="8" width="8" height="22" rx="3" fill="#9b7652"/><circle cy="0" r="17" fill="#8eae83"/><circle cx="-10" cy="7" r="10" fill="#a9c49a"/><circle cx="10" cy="7" r="10" fill="#789c72"/></g>
- <g id="toll"><rect x="-42" y="-31" width="84" height="62" rx="8" fill="#fff" stroke="#d5c49b" stroke-width="3"/><rect x="-35" y="-25" width="70" height="15" rx="4" fill="#d8b46e"/><path d="M-28 -10V-25 M-9 -10V-25 M10 -10V-25 M29 -10V-25" stroke="#fff" stroke-width="7"/><rect x="-18" y="-5" width="36" height="31" rx="4" fill="#d8e4dd" stroke="#567267" stroke-width="2"/><rect x="-12" y="1" width="24" height="12" rx="2" fill="#789b91"/><path d="M-42 29H42" stroke="#b58b4e" stroke-width="5"/><path d="M-42 29V-31 M42 29V-31" stroke="#b58b4e" stroke-width="4"/><path d="M-38 29L-3 29" stroke="#c94f43" stroke-width="7" stroke-linecap="round"/><circle cx="-38" cy="29" r="5" fill="#fff" stroke="#c94f43" stroke-width="3"/></g>
+ <linearGradient id="road3d" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#596760"/><stop offset=".48" stop-color="#303d39"/><stop offset="1" stop-color="#202c29"/></linearGradient>
+ <linearGradient id="gold3d" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".45" stop-color="#d5a64e"/><stop offset="1" stop-color="#9b6e31"/></linearGradient>
+ <linearGradient id="car3d" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe7a5"/><stop offset=".45" stop-color="#dfa93f"/><stop offset="1" stop-color="#9d6727"/></linearGradient>
+ <filter id="deepShadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <g id="toll" filter="url(#deepShadow)">
+ <path d="M-43 31V-31L-34 -39H34L43 -31V31Z" fill="#b98a49" opacity=".65" transform="translate(0 5)"/>
+ <rect x="-42" y="-31" width="84" height="62" rx="8" fill="url(#gold3d)" stroke="#fff1cb" stroke-width="3"/>
+ <rect x="-35" y="-25" width="70" height="15" rx="4" fill="#fff0c8"/>
+ <path d="M-28 -10V-25 M-9 -10V-25 M10 -10V-25 M29 -10V-25" stroke="#b58b4e" stroke-width="4"/>
+ <rect x="-18" y="-5" width="36" height="31" rx="4" fill="#dcece5" stroke="#567267" stroke-width="2"/>
+ <rect x="-12" y="1" width="24" height="12" rx="2" fill="#789b91"/><circle cx="0" cy="19" r="2.5" fill="#f7cf75"/>
+ <path d="M-42 29H42" stroke="#76552f" stroke-width="5"/><path d="M-42 29V-31 M42 29V-31" stroke="#9a713b" stroke-width="4"/>
+ <g class="toll-barrier"><path d="M-38 29L-3 29" stroke="#c94f43" stroke-width="8" stroke-linecap="round"/><path d="M-28 25L-21 33 M-14 25L-7 33" stroke="#fff" stroke-width="4"/></g>
+ <circle cx="-38" cy="29" r="5" fill="#fff" stroke="#c94f43" stroke-width="3"/>
+ </g>
 </defs>
 <rect width="1200" height="900" fill="#e7f0e2"/><rect width="1200" height="900" fill="url(#mapGrass)"/>
 <g opacity=".95"><use href="#tree" x="70" y="80"/><use href="#tree" x="1120" y="90"/><use href="#tree" x="70" y="770"/><use href="#tree" x="1125" y="770"/><use href="#tree" x="420" y="300"/><use href="#tree" x="760" y="560"/><use href="#tree" x="510" y="820"/><use href="#tree" x="1080" y="330"/></g>
 <g fill="#d1e1c9"><path d="M0 250Q180 180 330 250T620 245V300H0Z"/><path d="M650 0Q850 110 1200 40V100Q900 170 650 70Z"/><path d="M0 700Q180 630 370 700T700 690V750H0Z"/></g>
 <path d="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850" fill="none" stroke="#aeb8aa" stroke-width="100" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850" fill="none" stroke="#3c4945" stroke-width="82" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850" fill="none" stroke="url(#road3d)" stroke-width="82" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850" fill="none" stroke="#f4df9e" stroke-width="4" stroke-dasharray="22 20" stroke-linecap="round"/>
 <g font-family="Manrope,sans-serif" font-weight="800" fill="#fff" font-size="13" letter-spacing="2"><text x="150" y="220">START</text><text x="830" y="785">FINAL DESTINATION</text></g>
 <!-- Each illustrated toll plaza is one milestone -->
@@ -214,9 +240,9 @@
 </g>
 <!-- Candidate's cartoon car travelling along the road -->
 <g class="map-car-motion"><g class="map-car">
- <rect x="-27" y="-13" width="54" height="27" rx="9" fill="#d6a64e" stroke="#fff" stroke-width="3"/>
- <path d="M-13 -11L-8 -21H12L19 -11Z" fill="#f4d99b" stroke="#fff" stroke-width="2"/>
- <rect x="-8" y="-18" width="17" height="9" rx="3" fill="#6d9390"/>
+ <ellipse cx="0" cy="16" rx="31" ry="8" fill="#18251f" opacity=".35"/><rect x="-27" y="-13" width="54" height="27" rx="9" fill="url(#car3d)" stroke="#fff4d6" stroke-width="3"/>
+ <path d="M-13 -11L-8 -21H12L19 -11Z" fill="#fff0c4" stroke="#fff" stroke-width="2"/>
+ <rect x="-8" y="-18" width="17" height="9" rx="3" fill="#77a6a5" stroke="#d8f0eb" stroke-width="1"/>
  <circle cx="-16" cy="13" r="6" fill="#24322e"/><circle cx="17" cy="13" r="6" fill="#24322e"/>
  <circle cx="-16" cy="13" r="2" fill="#d9e0d8"/><circle cx="17" cy="13" r="2" fill="#d9e0d8"/>
  <animateMotion dur="42s" repeatCount="indefinite" rotate="auto" path="M150 170 H1010 Q1090 170 1090 250 V330 Q1090 410 1010 410 H190 Q110 410 110 490 V570 Q110 650 190 650 H1010 Q1090 650 1090 730 V770 Q1090 830 1010 830 H850"/>
