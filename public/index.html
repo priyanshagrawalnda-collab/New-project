@@ -97,6 +97,29 @@
   
 /* Mission NHS game-level map */
 .drive-map-top strong{letter-spacing:.1em}.mission-map-svg{min-width:760px;background:#edf4ef;box-shadow:0 18px 36px rgba(27,49,39,.14);transform:none}.mission-level{filter:drop-shadow(0 8px 6px rgba(30,52,42,.2));transition:filter .35s ease,opacity .35s ease}.mission-level.is-current{filter:drop-shadow(0 0 15px #f2c75f) drop-shadow(0 8px 6px rgba(30,52,42,.2));animation:missionPulse 1.2s ease-in-out infinite alternate}.mission-level.is-passed{filter:drop-shadow(0 0 9px #70bd8b)}.mission-level.is-passed .level-status-mark{fill:#25834c}.mission-level.is-passed .level-status circle{fill:#e0ffe8;stroke:#25834c}.mission-level.is-current .level-status circle{fill:#fff5cf;stroke:#c38d28;stroke-width:3}.mission-level.is-current .level-status-mark{fill:#b17a16}.mission-level:not(.is-current):not(.is-passed){opacity:.78}.map-car-motion{filter:drop-shadow(0 8px 5px rgba(30,40,32,.25))}@keyframes missionPulse{from{translate:0 0}to{translate:0 -5px}}@media(max-width:650px){.mission-map-svg{min-width:760px;max-width:none;width:760px;transform:none}}@media(prefers-reduced-motion:reduce){.mission-level{animation:none!important}}
+
+    .simple-roadmap{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 32px rgba(25,42,36,.06)}
+    .simple-roadmap-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:17px;border-bottom:1px solid var(--line);margin-bottom:18px}
+    .simple-roadmap-head>div{display:flex;flex-direction:column;gap:5px}
+    .simple-roadmap-label{font-size:9px;letter-spacing:.16em;font-weight:900;color:#967442}
+    .simple-roadmap-head strong{font:700 15px Manrope;color:var(--navy)}
+    .simple-reset{border:0;background:transparent;color:#8a754f;text-decoration:underline;font:600 11px Manrope;cursor:pointer}
+    .simple-roadmap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .simple-roadmap-step{display:grid;grid-template-columns:38px minmax(0,1fr) 22px;align-items:start;gap:13px;padding:17px 16px;background:#fbfaf7;border:1px solid #ebe7dd;border-radius:13px;min-height:116px;transition:border-color .2s,background .2s}
+    .simple-step-number{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f0ece3;color:#80683d;font:800 11px Manrope}
+    .simple-roadmap-step h3{font:700 13px Manrope;color:var(--navy);margin:2px 0 6px}
+    .simple-roadmap-step p{font-size:11px;line-height:1.65;color:#66716b;margin:0}
+    .simple-step-state{font-size:18px;line-height:1.2;text-align:center;color:#a5aaa5}
+    .simple-roadmap-step.is-current{border-color:#c9a45d;background:#fffdf8}
+    .simple-roadmap-step.is-current .simple-step-number{background:#e9d9b7;color:#604b26}
+    .simple-roadmap-step.is-current .simple-step-state{color:#b18437}
+    .simple-roadmap-step.is-complete{background:#f5f8f3;border-color:#dce7d8}
+    .simple-roadmap-step.is-complete .simple-step-number{background:#e2eee0;color:#39734b}
+    .simple-roadmap-step.is-complete .simple-step-state{color:#39734b;font-weight:900}
+    .simple-roadmap-actions{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:20px;padding-top:17px;border-top:1px solid var(--line)}
+    .simple-roadmap-actions span{font-size:11px;color:#66716b;line-height:1.5}
+    .simple-roadmap-actions .btn:disabled{opacity:.55;cursor:default}
+    @media(max-width:700px){.simple-roadmap{padding:16px}.simple-roadmap-grid{grid-template-columns:1fr}.simple-roadmap-step{min-height:0}.simple-roadmap-actions{align-items:flex-start;flex-direction:column}.simple-roadmap-actions .btn{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -192,41 +215,35 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">UK healthcare careers</span>
-          <h2>Your NHS job journey — a self-guided mission map.</h2>
-          <p>You are the driver. Your car travels along a cartoon road, and every toll plaza is one step to complete before moving towards your NHS job.</p>
+          <h2>Your NHS job application, step by step.</h2>
+          <p>A simple guide to the key stages of applying for an NHS role in the UK. Work through the steps at your own pace.</p>
         </div>
-        <div class="roadmap-note"><strong>Before you set off:</strong> Read the job description and person specification carefully. Check essential criteria, qualifications, registration, salary, location and whether sponsorship is available for that specific vacancy.</div>
-        <div class="drive-map-wrap">
-          <div class="drive-map-top"><strong>MISSION NHS · LEVEL MAP</strong><span>10 unique worlds · Complete each level to unlock the next</span></div>
-          <div class="drive-map-scroll">
-          <svg class="drive-map-svg toll-road-svg ludo-road-svg mission-map-svg" viewBox="0 0 1090 650" role="img" aria-labelledby="nhsMapTitle nhsMapDesc"><title id="nhsMapTitle">Mission NHS: ten game levels</title><desc id="nhsMapDesc">A winding adventure map with ten colourful floating level platforms. A spacecraft moves forward as each NHS job journey level is completed.</desc><defs><linearGradient id="missionSky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8f4ef"/><stop offset=".55" stop-color="#f8f2e5"/><stop offset="1" stop-color="#e6eafa"/></linearGradient><linearGradient id="missionTrack" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b8c8bc"/><stop offset="1" stop-color="#7e9b8d"/></linearGradient><linearGradient id="missionShip" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff4c8"/><stop offset=".55" stop-color="#e4ad4e"/><stop offset="1" stop-color="#b97832"/></linearGradient></defs><rect width="1090" height="650" rx="28" fill="url(#missionSky)"/><g fill="#fff" opacity=".72"><ellipse cx="180" cy="90" rx="75" ry="16"/><ellipse cx="205" cy="82" rx="40" ry="22"/><ellipse cx="860" cy="90" rx="90" ry="17"/><ellipse cx="895" cy="80" rx="43" ry="23"/><ellipse cx="550" cy="365" rx="75" ry="14"/></g><rect x="18" y="18" width="1054" height="614" rx="24" fill="none" stroke="#c8d8cb" stroke-width="2"/><g font-family="Manrope,sans-serif"><text x="545" y="48" text-anchor="middle" font-size="19" font-weight="900" letter-spacing="3" fill="#294238">MISSION NHS</text><text x="545" y="69" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="2" fill="#77867a">10 LEVELS · ONE CAREER DESTINATION</text></g><path id="journeyPath" d="M75 265 C100 265 112 205 145 205 S275 145 340 145 S470 205 545 205 S680 145 750 145 S900 170 950 225 C1015 290 970 405 900 455 S775 500 700 500 S565 455 495 455 S360 500 290 500 S145 465 115 390 C90 330 75 290 75 265" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round" opacity=".8"/><path d="M75 265 C100 265 112 205 145 205 S275 145 340 145 S470 205 545 205 S680 145 750 145 S900 170 950 225 C1015 290 970 405 900 455 S775 500 700 500 S565 455 495 455 S360 500 290 500 S145 465 115 390 C90 330 75 290 75 265" fill="none" stroke="url(#missionTrack)" stroke-width="25" stroke-linecap="round" stroke-dasharray="3 13"/><g font-family="Manrope,sans-serif" font-weight="900"><rect x="24" y="220" width="102" height="75" rx="18" fill="#fff" stroke="#d4ad5e" stroke-width="3"/><text x="75" y="248" text-anchor="middle" font-size="10" fill="#294238">BEGIN</text><text x="75" y="275" text-anchor="middle" font-size="22">🚀</text><rect x="965" y="530" width="100" height="72" rx="18" fill="#fff" stroke="#d4ad5e" stroke-width="3"/><text x="1015" y="556" text-anchor="middle" font-size="10" fill="#294238">DESTINATION</text><text x="1015" y="583" text-anchor="middle" font-size="22">🏥</text></g><g class="toll-plaza mission-level" data-toll="1" transform="translate(145 205)"><ellipse cx="0" cy="43" rx="76" ry="17" fill="#243b34" opacity=".16"/><path d="M-70 8 L-52 31 L0 45 L52 31 L70 8 L52 -7 L0 -20 L-52 -7Z" fill="#344a42"/><path d="M-70 0 L-52 19 L0 31 L52 19 L70 0 L52 -15 L0 -27 L-52 -15Z" fill="#42a879" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-13" rx="54" ry="35" fill="#d9ffe9" stroke="#42a879" stroke-width="4"/><ellipse cx="0" cy="-13" rx="43" ry="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><circle cx="0" cy="-15" r="20" fill="#42a879" stroke="#fff" stroke-width="3"/><text x="0" y="-8" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">01</text><path d="M-13 -48 Q0 -65 13 -48" fill="none" stroke="#42a879" stroke-width="4" stroke-linecap="round"/><text x="0" y="51" text-anchor="middle" font-size="12" font-weight="900" fill="#233b31">Find a vacancy</text><text x="0" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64766c">Search NHS & Trac</text><g class="level-status" transform="translate(57 -41)"><circle r="10" fill="#fff" stroke="#42a879" stroke-width="2"/><text class="level-status-mark" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#42a879">★</text></g></g>
-<g class="toll-plaza mission-level" data-toll="2" transform="translate(340 145)"><ellipse cx="0" cy="43" rx="76" ry="17" fill="#243b34" opacity=".16"/><path d="M-70 8 L-52 31 L0 45 L52 31 L70 8 L52 -7 L0 -20 L-52 -7Z" fill="#344a42"/><path d="M-70 0 L-52 19 L0 31 L52 19 L70 0 L52 -15 L0 -27 L-52 -15Z" fill="#3988d8" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-13" rx="54" ry="35" fill="#d9efff" stroke="#3988d8" stroke-width="4"/><ellipse cx="0" cy="-13" rx="43" ry="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><circle cx="0" cy="-15" r="20" fill="#3988d8" stroke="#fff" stroke-width="3"/><text x="0" y="-8" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">02</text><path d="M-13 -48 Q0 -65 13 -48" fill="none" stroke="#3988d8" stroke-width="4" stroke-linecap="round"/><text x="0" y="51" text-anchor="middle" font-size="12" font-weight="900" fill="#233b31">Check eligibility</text><text x="0" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64766c">Know the criteria</text><g class="level-status" transform="translate(57 -41)"><circle r="10" fill="#fff" stroke="#3988d8" stroke-width="2"/><text class="level-status-mark" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#3988d8">★</text></g></g>
-<g class="toll-plaza mission-level" data-toll="3" transform="translate(545 205)"><ellipse cx="0" cy="43" rx="76" ry="17" fill="#243b34" opacity=".16"/><path d="M-70 8 L-52 31 L0 45 L52 31 L70 8 L52 -7 L0 -20 L-52 -7Z" fill="#344a42"/><path d="M-70 0 L-52 19 L0 31 L52 19 L70 0 L52 -15 L0 -27 L-52 -15Z" fill="#9466d9" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-13" rx="54" ry="35" fill="#eee2ff" stroke="#9466d9" stroke-width="4"/><ellipse cx="0" cy="-13" rx="43" ry="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><circle cx="0" cy="-15" r="20" fill="#9466d9" stroke="#fff" stroke-width="3"/><text x="0" y="-8" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">03</text><path d="M-13 -48 Q0 -65 13 -48" fill="none" stroke="#9466d9" stroke-width="4" stroke-linecap="round"/><text x="0" y="51" text-anchor="middle" font-size="12" font-weight="900" fill="#233b31">Prepare evidence</text><text x="0" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64766c">CV, skills & examples</text><g class="level-status" transform="translate(57 -41)"><circle r="10" fill="#fff" stroke="#9466d9" stroke-width="2"/><text class="level-status-mark" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#9466d9">★</text></g></g>
-<g class="toll-plaza mission-level" data-toll="4" transform="translate(750 145)"><ellipse cx="0" cy="43" rx="76" ry="17" fill="#243b34" opacity=".16"/><path d="M-70 8 L-52 31 L0 45 L52 31 L70 8 L52 -7 L0 -20 L-52 -7Z" fill="#344a42"/><path d="M-70 0 L-52 19 L0 31 L52 19 L70 0 L52 -15 L0 -27 L-52 -15Z" fill="#e18b3d" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-13" rx="54" ry="35" fill="#ffebd5" stroke="#e18b3d" stroke-width="4"/><ellipse cx="0" cy="-13" rx="43" ry="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><circle cx="0" cy="-15" r="20" fill="#e18b3d" stroke="#fff" stroke-width="3"/><text x="0" y="-8" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">04</text><path d="M-13 -48 Q0 -65 13 -48" fill="none" stroke="#e18b3d" stroke-width="4" stroke-linecap="round"/><text x="0" y="51" text-anchor="middle" font-size="12" font-weight="900" fill="#233b31">Complete application</text><text x="0" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64766c">Build your application</text><g class="level-status" transform="translate(57 -41)"><circle r="10" fill="#fff" stroke="#e18b3d" stroke-width="2"/><text class="level-status-mark" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#e18b3d">★</text></g></g>
-<g class="toll-plaza mission-level" data-toll="5" transform="translate(950 225)"><ellipse cx="0" cy="43" rx="76" ry="17" fill="#243b34" opacity=".16"/><path d="M-70 8 L-52 31 L0 45 L52 31 L70 8 L52 -7 L0 -20 L-52 -7Z" fill="#344a42"/><path d="M-70 0 L-52 19 L0 31 L52 19 L70 0 L52 -15 L0 -27 L-52 -15Z" fill="#d5ad42" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-13" rx="54" ry="35" fill="#fff4c9" stroke="#d5ad42" stroke-width="4"/><ellipse cx="0" cy="-13" rx="43" ry="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><circle cx="0" cy="-15" r="20" fill="#d5ad42" stroke="#fff" stroke-width="3"/><text x="0" y="-8" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">05</text><path d="M-13 -48 Q0 -65 13 -48" fill="none" stroke="#d5ad42" stroke-width="4" stroke-linecap="round"/><text x="0" y="51" text-anchor="middle" font-size="12" font-weight="900" fill="#233b31">Submit on time</text><text x="0" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64766c">Final review & submit</text><g class="level-status" transform="translate(57 -41)"><circle r="10" fill="#fff" stroke="#d5ad42" stroke-width="2"/><text class="level-status-mark" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#d5ad42">★</text></g></g>
-<g class="toll-plaza mission-level" data-toll="6" transform="translate(900 455)"><ellipse cx="0" cy="43" rx="76" ry="17" fill="#243b34" opacity=".16"/><path d="M-70 8 L-52 31 L0 45 L52 31 L70 8 L52 -7 L0 -20 L-52 -7Z" fill="#344a42"/><path d="M-70 0 L-52 19 L0 31 L52 19 L70 0 L52 -15 L0 -27 L-52 -15Z" fill="#3ca8aa" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-13" rx="54" ry="35" fill="#d8ffff" stroke="#3ca8aa" stroke-width="4"/><ellipse cx="0" cy="-13" rx="43" ry="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><circle cx="0" cy="-15" r="20" fill="#3ca8aa" stroke="#fff" stroke-width="3"/><text x="0" y="-8" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">06</text><path d="M-13 -48 Q0 -65 13 -48" fill="none" stroke="#3ca8aa" stroke-width="4" stroke-linecap="round"/><text x="0" y="51" text-anchor="middle" font-size="12" font-weight="900" fill="#233b31">Shortlisting</text><text x="0" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64766c">Employer review</text><g class="level-status" transform="translate(57 -41)"><circle r="10" fill="#fff" stroke="#3ca8aa" stroke-width="2"/><text class="level-status-mark" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#3ca8aa">★</text></g></g>
-<g class="toll-plaza mission-level" data-toll="7" transform="translate(700 500)"><ellipse cx="0" cy="43" rx="76" ry="17" fill="#243b34" opacity=".16"/><path d="M-70 8 L-52 31 L0 45 L52 31 L70 8 L52 -7 L0 -20 L-52 -7Z" fill="#344a42"/><path d="M-70 0 L-52 19 L0 31 L52 19 L70 0 L52 -15 L0 -27 L-52 -15Z" fill="#dc6689" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-13" rx="54" ry="35" fill="#ffe0eb" stroke="#dc6689" stroke-width="4"/><ellipse cx="0" cy="-13" rx="43" ry="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><circle cx="0" cy="-15" r="20" fill="#dc6689" stroke="#fff" stroke-width="3"/><text x="0" y="-8" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">07</text><path d="M-13 -48 Q0 -65 13 -48" fill="none" stroke="#dc6689" stroke-width="4" stroke-linecap="round"/><text x="0" y="51" text-anchor="middle" font-size="10.5" font-weight="900" fill="#233b31">Interview / assessment</text><text x="0" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64766c">Prepare your answers</text><g class="level-status" transform="translate(57 -41)"><circle r="10" fill="#fff" stroke="#dc6689" stroke-width="2"/><text class="level-status-mark" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#dc6689">★</text></g></g>
-<g class="toll-plaza mission-level" data-toll="8" transform="translate(495 455)"><ellipse cx="0" cy="43" rx="76" ry="17" fill="#243b34" opacity=".16"/><path d="M-70 8 L-52 31 L0 45 L52 31 L70 8 L52 -7 L0 -20 L-52 -7Z" fill="#344a42"/><path d="M-70 0 L-52 19 L0 31 L52 19 L70 0 L52 -15 L0 -27 L-52 -15Z" fill="#697bd5" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-13" rx="54" ry="35" fill="#e0e5ff" stroke="#697bd5" stroke-width="4"/><ellipse cx="0" cy="-13" rx="43" ry="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><circle cx="0" cy="-15" r="20" fill="#697bd5" stroke="#fff" stroke-width="3"/><text x="0" y="-8" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">08</text><path d="M-13 -48 Q0 -65 13 -48" fill="none" stroke="#697bd5" stroke-width="4" stroke-linecap="round"/><text x="0" y="51" text-anchor="middle" font-size="12" font-weight="900" fill="#233b31">Conditional offer</text><text x="0" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64766c">Review your offer</text><g class="level-status" transform="translate(57 -41)"><circle r="10" fill="#fff" stroke="#697bd5" stroke-width="2"/><text class="level-status-mark" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#697bd5">★</text></g></g>
-<g class="toll-plaza mission-level" data-toll="9" transform="translate(290 500)"><ellipse cx="0" cy="43" rx="76" ry="17" fill="#243b34" opacity=".16"/><path d="M-70 8 L-52 31 L0 45 L52 31 L70 8 L52 -7 L0 -20 L-52 -7Z" fill="#344a42"/><path d="M-70 0 L-52 19 L0 31 L52 19 L70 0 L52 -15 L0 -27 L-52 -15Z" fill="#55a16b" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-13" rx="54" ry="35" fill="#e0ffe6" stroke="#55a16b" stroke-width="4"/><ellipse cx="0" cy="-13" rx="43" ry="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><circle cx="0" cy="-15" r="20" fill="#55a16b" stroke="#fff" stroke-width="3"/><text x="0" y="-8" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">09</text><path d="M-13 -48 Q0 -65 13 -48" fill="none" stroke="#55a16b" stroke-width="4" stroke-linecap="round"/><text x="0" y="51" text-anchor="middle" font-size="10.5" font-weight="900" fill="#233b31">Pre-employment checks</text><text x="0" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64766c">Complete your checks</text><g class="level-status" transform="translate(57 -41)"><circle r="10" fill="#fff" stroke="#55a16b" stroke-width="2"/><text class="level-status-mark" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#55a16b">★</text></g></g>
-<g class="toll-plaza mission-level" data-toll="10" transform="translate(115 390)"><ellipse cx="0" cy="43" rx="76" ry="17" fill="#243b34" opacity=".16"/><path d="M-70 8 L-52 31 L0 45 L52 31 L70 8 L52 -7 L0 -20 L-52 -7Z" fill="#344a42"/><path d="M-70 0 L-52 19 L0 31 L52 19 L70 0 L52 -15 L0 -27 L-52 -15Z" fill="#d1a13d" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-13" rx="54" ry="35" fill="#fff0bf" stroke="#d1a13d" stroke-width="4"/><ellipse cx="0" cy="-13" rx="43" ry="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><circle cx="0" cy="-15" r="20" fill="#d1a13d" stroke="#fff" stroke-width="3"/><text x="0" y="-8" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">10</text><path d="M-13 -48 Q0 -65 13 -48" fill="none" stroke="#d1a13d" stroke-width="4" stroke-linecap="round"/><text x="0" y="51" text-anchor="middle" font-size="12" font-weight="900" fill="#233b31">Ready to join</text><text x="0" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64766c">Your NHS destination</text><g class="level-status" transform="translate(57 -41)"><circle r="10" fill="#fff" stroke="#d1a13d" stroke-width="2"/><text class="level-status-mark" y="4" text-anchor="middle" font-size="11" font-weight="900" fill="#d1a13d">★</text></g></g><g id="candidateCar" class="map-car-motion"><g class="map-car"><ellipse cx="0" cy="18" rx="20" ry="6" fill="#263b34" opacity=".25"/><path d="M0 -24 Q19 -7 16 12 Q0 22 -16 12 Q-19 -7 0 -24Z" fill="url(#missionShip)" stroke="#fff" stroke-width="2.5"/><path d="M-10 7 L-23 18 L-10 15 M10 7 L23 18 L10 15" fill="#d18b3d" stroke="#fff" stroke-width="1.5"/><ellipse cx="0" cy="-5" rx="7" ry="9" fill="#8fc6c1" stroke="#fff" stroke-width="2"/><path d="M-5 19 L0 29 L5 19Z" fill="#f0a44b"/></g></g><g font-family="Manrope,sans-serif" font-size="10" font-weight="800" fill="#52695c"><text x="545" y="605" text-anchor="middle">🚀 MARK EACH LEVEL COMPLETE AS YOU PROGRESS</text></g></svg>
+        <div class="roadmap-note"><strong>Before you start:</strong> Read the job description and person specification carefully. Check essential criteria, qualifications, registration, salary, location and whether sponsorship is available for that specific vacancy.</div>
+        <div class="simple-roadmap">
+          <div class="simple-roadmap-head">
+            <div><span class="simple-roadmap-label">YOUR PROGRESS</span><strong id="simpleJourneyStatus">0 of 10 steps completed</strong></div>
+            <button type="button" class="simple-reset" id="simpleJourneyReset">Reset progress</button>
           </div>
-<div class="journey-control" id="journeyControl" aria-live="polite">
- <div class="journey-control-head"><div><span class="journey-kicker">YOUR SELF-GUIDED CHECKLIST</span><h3 id="journeyTitle">Level 01 · Find a vacancy</h3></div><div class="journey-counter"><strong id="journeyCount">0 / 10</strong><span>levels marked complete</span></div></div>
- 
- <div class="journey-meta"><span id="journeyStatus">You are at the starting line</span><span id="journeyDistance">10 steps to destination</span></div>
- <p id="journeyDescription" class="journey-description">Search for a suitable NHS vacancy. Compare the role, location, hours and closing date.</p>
- <div id="journeyActions" class="journey-actions"><button class="btn btn-gold" id="completeJourneyStep" type="button">Mark level complete &amp; continue <span>→</span></button></div>
- <div class="journey-foot"><span>🚗 This is a self-guided checklist. You mark levels complete yourself; we cannot track or verify your real NHS/Trac application status.</span><button type="button" id="resetJourney">Reset journey ↺</button></div>
-</div>
-          <div class="map-key"><span><b>Self-guided:</b> move forward when you are ready</span><span><b>10 levels:</b> a guide to the recruitment journey</span></div>
+          <div class="simple-roadmap-grid" id="simpleRoadmapGrid">
+            <article class="simple-roadmap-step" data-step="0"><span class="simple-step-number">01</span><div><h3>Find a vacancy</h3><p>Search NHS Jobs and shortlist roles that match your skills, preferred location, hours and closing date.</p></div><span class="simple-step-state" aria-label="Not completed">○</span></article>
+            <article class="simple-roadmap-step" data-step="1"><span class="simple-step-number">02</span><div><h3>Check eligibility</h3><p>Review the essential criteria, qualifications, registration, experience and any sponsorship information.</p></div><span class="simple-step-state" aria-label="Not completed">○</span></article>
+            <article class="simple-roadmap-step" data-step="2"><span class="simple-step-number">03</span><div><h3>Prepare your evidence</h3><p>Gather your employment history, education, training and examples that show how you meet the criteria.</p></div><span class="simple-step-state" aria-label="Not completed">○</span></article>
+            <article class="simple-roadmap-step" data-step="3"><span class="simple-step-number">04</span><div><h3>Complete the application</h3><p>Fill in each section accurately and tailor your supporting information to the person specification.</p></div><span class="simple-step-state" aria-label="Not completed">○</span></article>
+            <article class="simple-roadmap-step" data-step="4"><span class="simple-step-number">05</span><div><h3>Submit on time</h3><p>Proofread your form, check your details and submit before the closing date. Keep a copy.</p></div><span class="simple-step-state" aria-label="Not completed">○</span></article>
+            <article class="simple-roadmap-step" data-step="5"><span class="simple-step-number">06</span><div><h3>Wait for shortlisting</h3><p>The recruiting team reviews applications against the criteria. Check your email and recruitment portal for updates.</p></div><span class="simple-step-state" aria-label="Not completed">○</span></article>
+            <article class="simple-roadmap-step" data-step="6"><span class="simple-step-number">07</span><div><h3>Prepare for interview</h3><p>Prepare STAR examples, role-specific knowledge and Trust values. Check the interview format and instructions.</p></div><span class="simple-step-state" aria-label="Not completed">○</span></article>
+            <article class="simple-roadmap-step" data-step="7"><span class="simple-step-number">08</span><div><h3>Review your offer</h3><p>If selected, read the conditional offer carefully and confirm the requested documents and next steps.</p></div><span class="simple-step-state" aria-label="Not completed">○</span></article>
+            <article class="simple-roadmap-step" data-step="8"><span class="simple-step-number">09</span><div><h3>Complete pre-employment checks</h3><p>Complete the checks requested by the employer, which may include identity, right to work, references and occupational health.</p></div><span class="simple-step-state" aria-label="Not completed">○</span></article>
+            <article class="simple-roadmap-step" data-step="9"><span class="simple-step-number">10</span><div><h3>Get ready to join</h3><p>Review your contract, confirm your start date and prepare for induction with your new NHS team.</p></div><span class="simple-step-state" aria-label="Not completed">○</span></article>
+          </div>
+          <div class="simple-roadmap-actions"><span id="simpleJourneyMessage">Start with step 01 and move through the checklist at your own pace.</span><button type="button" class="btn btn-gold" id="simpleJourneyComplete">Mark next step complete →</button></div>
         </div>
         <div class="roadmap-outcomes">
-          <div class="roadmap-outcome success"><strong>✓ Destination reached</strong><p>Checks completed → contract → start date → welcome and induction into your NHS team.</p></div>
-          <div class="roadmap-outcome unsuccessful"><strong>↻ Another route is always possible</strong><p>If you are not shortlisted or selected, use feedback where available, strengthen your application and try another suitable vacancy.</p></div>
+          <div class="roadmap-outcome success"><strong>✓ If you receive an offer</strong><p>Complete the required checks, agree your start date and get ready for induction.</p></div>
+          <div class="roadmap-outcome unsuccessful"><strong>↻ If you are not selected</strong><p>Use feedback where available, strengthen your application and try another suitable vacancy.</p></div>
         </div>
         <div class="roadmap-links">
           <a class="btn btn-dark" href="https://www.jobs.nhs.uk/candidate/search" target="_blank" rel="noopener">Search NHS Jobs ↗</a>
-          
         </div>
         <p style="font-size:10px;margin-top:18px">General guidance only. Recruitment steps and checks differ between employers and roles. Always follow the instructions in the vacancy and from the recruiting Trust.</p>
       </div>
@@ -280,45 +297,48 @@
     document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();const data=new FormData(e.currentTarget);document.getElementById('formMessage').style.display='block';document.getElementById('formMessage').textContent='Preview only: your enquiry has not been sent or stored. A secure form connection is needed before this can go live.';});
     // Interactive NHS road trip: the candidate car advances only after a step is completed.
     (function(){
-      const svg=document.querySelector('.toll-road-svg'),path=document.getElementById('journeyPath'),car=document.getElementById('candidateCar');
-      const title=document.getElementById('journeyTitle'),count=document.getElementById('journeyCount'),progress=document.getElementById('journeyProgress'),status=document.getElementById('journeyStatus'),distance=document.getElementById('journeyDistance'),description=document.getElementById('journeyDescription'),actions=document.getElementById('journeyActions'),complete=document.getElementById('completeJourneyStep'),reset=document.getElementById('resetJourney');
-      if(!svg||!path||!car||!complete)return;
-      const steps=[
-       {name:'Find a vacancy',desc:'Search NHS Jobs and Trac. Shortlist roles that match your skills, preferred location, hours and closing date.',link:true},
-       {name:'Check eligibility',desc:'Read the person specification. Check essential criteria, qualifications, registration, experience and any sponsorship information.'},
-       {name:'Prepare your evidence',desc:'Gather your employment history, education, training, references and real examples that prove you meet the criteria.'},
-       {name:'Complete the application',desc:'Fill in every section accurately. Tailor your supporting information to the person specification and use clear examples.'},
-       {name:'Submit on time',desc:'Proofread the full form, check dates and contact details, then submit before the vacancy deadline. Save a copy.'},
-       {name:'Shortlisting',desc:'The recruiting team reviews applications against the criteria. Keep checking your email and recruitment portal for updates.'},
-       {name:'Interview / assessment',desc:'Prepare STAR examples, role-specific knowledge and the Trust values. Check the interview format and joining instructions.'},
-       {name:'Conditional offer',desc:'Read the offer carefully and respond to the recruiting team. Confirm any conditions and requested documents.'},
-       {name:'Pre-employment checks',desc:'Complete the checks requested by the employer, which may include identity, right to work, references, qualifications and occupational health.'},
-       {name:'Ready to join',desc:'Review your contract, confirm your start date and prepare for induction. You have reached your NHS destination.'}
-      ];
-      const tolls=[...document.querySelectorAll('.toll-plaza')];
-      const len=path.getTotalLength();
-      function nearestLength(x,y){let best=0,dist=Infinity;for(let d=0;d<=len;d+=2){const p=path.getPointAtLength(d),q=(p.x-x)**2+(p.y-y)**2;if(q<dist){dist=q;best=d;}}return best;}
-      const checkpoints=[0,...tolls.map(t=>{const m=t.getAttribute('transform').match(/translate\(([-\d.]+)[ ,]([-\d.]+)/);return nearestLength(+m[1],+m[2]);})];
-      let done=0,animating=false;
-      function placeCar(d){const p=path.getPointAtLength(d),p2=path.getPointAtLength(Math.min(len,d+2));const angle=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI;car.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+angle+')');}
-      function render(){
-        const finished=done===10,idx=Math.min(done,9);
-        title.textContent=finished?'Destination reached · Welcome to the NHS':'Level '+String(idx+1).padStart(2,'0')+' · '+steps[idx].name;
-        count.textContent=done+' / 10';
-        status.textContent=finished?'Journey complete':done===0?'You are at the starting line':'You have marked complete '+done+' level'+(done===1?'':'s');
-        distance.textContent=finished?'0 steps remaining':(10-done)+' step'+(10-done===1?'':'s')+' to destination';
-        description.textContent=finished?'Mission accomplished! You have completed all ten levels on your NHS job journey.':steps[idx].desc;
-        tolls.forEach((t,i)=>{t.classList.toggle('is-passed',i<done);t.classList.toggle('is-current',i===done);});
-        if(finished){actions.innerHTML='<span class="journey-finish">🏁 You reached the destination!</span>';return;}
-        if(done===0){actions.innerHTML='<button class="btn btn-gold" id="completeJourneyStep" type="button">Mark level complete &amp; continue →</button>';}
-        else{actions.innerHTML='<button class="btn btn-gold" id="completeJourneyStep" type="button">Mark level complete &amp; continue →</button>';}
-        document.getElementById('completeJourneyStep').addEventListener('click',advance);
-      }
-      function advance(){if(animating||done>=10)return;animating=true;const from=checkpoints[done],to=checkpoints[done+1],start=performance.now(),duration=1900;function frame(now){const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,3);placeCar(from+(to-from)*ease);if(t<1)requestAnimationFrame(frame);else{done++;animating=false;try{localStorage.setItem('ggpNhsRoadProgress',String(done));}catch(e){}render();}}requestAnimationFrame(frame);}
-      complete.addEventListener('click',advance);
-      reset.addEventListener('click',()=>{if(animating)return;done=0;try{localStorage.removeItem('ggpNhsRoadProgress');}catch(e){}placeCar(checkpoints[0]);render();});
+      const grid=document.getElementById('simpleRoadmapGrid');
+      const status=document.getElementById('simpleJourneyStatus');
+      const message=document.getElementById('simpleJourneyMessage');
+      const complete=document.getElementById('simpleJourneyComplete');
+      const reset=document.getElementById('simpleJourneyReset');
+      if(!grid||!status||!message||!complete||!reset)return;
+      const cards=[...grid.querySelectorAll('.simple-roadmap-step')];
+      let done=0;
       try{const saved=Number(localStorage.getItem('ggpNhsRoadProgress'));if(Number.isInteger(saved)&&saved>=0&&saved<=10)done=saved;}catch(e){}
-      placeCar(checkpoints[done]);render();
+      function render(){
+        status.textContent=done+' of 10 steps completed';
+        cards.forEach((card,index)=>{
+          const passed=index<done;
+          const current=index===done&&done<10;
+          card.classList.toggle('is-complete',passed);
+          card.classList.toggle('is-current',current);
+          const mark=card.querySelector('.simple-step-state');
+          mark.textContent=passed?'✓':current?'•':'○';
+          mark.setAttribute('aria-label',passed?'Completed':current?'Current step':'Not completed');
+        });
+        if(done===10){
+          message.textContent='All 10 steps completed. Good luck with your NHS career journey!';
+          complete.textContent='Journey completed ✓';
+          complete.disabled=true;
+        }else{
+          message.textContent='Next: step '+String(done+1).padStart(2,'0')+' — '+cards[done].querySelector('h3').textContent;
+          complete.textContent='Mark step '+String(done+1).padStart(2,'0')+' complete →';
+          complete.disabled=false;
+        }
+      }
+      complete.addEventListener('click',()=>{
+        if(done>=10)return;
+        done++;
+        try{localStorage.setItem('ggpNhsRoadProgress',String(done));}catch(e){}
+        render();
+      });
+      reset.addEventListener('click',()=>{
+        done=0;
+        try{localStorage.removeItem('ggpNhsRoadProgress');}catch(e){}
+        render();
+      });
+      render();
     })();
     document.getElementById('year').textContent=new Date().getFullYear();
   </script>
