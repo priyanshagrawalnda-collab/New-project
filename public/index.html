@@ -308,8 +308,8 @@
         description.textContent=finished?'Mission accomplished! You have completed all ten levels on your NHS job journey.':steps[idx].desc;
         tolls.forEach((t,i)=>{t.classList.toggle('is-passed',i<done);t.classList.toggle('is-current',i===done);});
         if(finished){actions.innerHTML='<span class="journey-finish">🏁 You reached the destination!</span>';return;}
-        if(done===0){actions.innerHTML='<a class="btn btn-dark" href="https://www.trac.jobs/" target="_blank" rel="noopener">Open Trac Jobs ↗</a><button class="btn btn-gold" id="completeJourneyStep" type="button">Complete step &amp; drive on →</button>';}
-        else{actions.innerHTML='<button class="btn btn-gold" id="completeJourneyStep" type="button">Complete step &amp; drive on →</button>';}
+        if(done===0){actions.innerHTML='<a class="btn btn-dark" href="https://www.trac.jobs/" target="_blank" rel="noopener">Open Trac Jobs ↗</a><button class="btn btn-gold" id="completeJourneyStep" type="button">Complete level &amp; launch next →</button>';}
+        else{actions.innerHTML='<button class="btn btn-gold" id="completeJourneyStep" type="button">Complete level &amp; launch next →</button>';}
         document.getElementById('completeJourneyStep').addEventListener('click',advance);
       }
       function advance(){if(animating||done>=10)return;animating=true;const from=checkpoints[done],to=checkpoints[done+1],start=performance.now(),duration=1900;function frame(now){const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,3);placeCar(from+(to-from)*ease);if(t<1)requestAnimationFrame(frame);else{done++;animating=false;try{localStorage.setItem('ggpNhsRoadProgress',String(done));}catch(e){}render();}}requestAnimationFrame(frame);}
