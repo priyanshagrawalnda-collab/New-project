@@ -1,0 +1,13 @@
+{
+  "name": "global-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Global Platform — education and career guidance website",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.148.0"
+  }
+}
