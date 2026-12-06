@@ -28,6 +28,27 @@
     @media(max-width:980px){.navlinks{gap:14px}.navlinks a{font-size:11px}.hero-grid{gap:20px}.intro-grid,.founder-grid{gap:35px}.countries-grid{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:760px){.container{width:min(100% - 32px,560px)}.topline .container{justify-content:center}.topline .top-right{display:none}.nav{height:68px}.menu-btn{display:block}.navlinks{display:none;position:absolute;left:16px;right:16px;top:68px;background:white;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:16px;padding:16px;flex-direction:column;align-items:stretch;gap:0}.navlinks.open{display:flex}.navlinks a{padding:12px 8px;border-bottom:1px solid #f1eee7;font-size:13px}.nav-actions .btn{display:none}.hero{padding:66px 0 60px}.hero-grid{grid-template-columns:1fr}.hero-art{min-height:330px;margin-top:5px}.globe{width:285px}.float-one{right:0;top:20px}.float-two{left:0;bottom:20px}.hero-stats{gap:18px;justify-content:space-between}.hero-stats strong{font-size:18px}.section{padding:72px 0}.intro-grid,.founder-grid,.creator-grid,.contact-grid{grid-template-columns:1fr;gap:28px}.intro-aside{min-height:240px}.cards,.resource-list{grid-template-columns:1fr}.academy-grid{grid-template-columns:1fr}.academy-foot,.cta-inner,.footer-main{flex-direction:column;align-items:flex-start}.resource-top{align-items:flex-start;flex-direction:column}.resource-search{width:100%}.founder-visual{min-height:300px;order:2}.founder-copy{order:1}.creator-quote{min-height:220px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.footer-bottom{flex-direction:column}.section-head{margin-bottom:30px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+
+    .nhs-roadmap{background:#fff}
+    .nhs-roadmap .section-head{max-width:760px}
+    .roadmap-note{background:#f4efe3;border:1px solid #e8dcc2;border-radius:15px;padding:16px 18px;color:#62553f;font-size:12px;margin:0 0 28px}
+    .roadmap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:nhsstep}
+    .roadmap-step{position:relative;background:#fbfaf7;border:1px solid var(--line);border-radius:18px;padding:23px 22px 22px 68px;min-height:180px;counter-increment:nhsstep}
+    .roadmap-step:before{content:counter(nhsstep,decimal-leading-zero);position:absolute;left:20px;top:21px;width:34px;height:34px;border-radius:11px;background:var(--navy);color:var(--gold2);display:grid;place-items:center;font:700 12px Manrope}
+    .roadmap-step h3{font-size:17px;margin:3px 0 9px}
+    .roadmap-step p{font-size:12px;line-height:1.7}
+    .roadmap-step a{color:#967442;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+    .roadmap-outcomes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+    .roadmap-outcome{border-radius:16px;padding:19px 21px;border:1px solid var(--line);background:#fff}
+    .roadmap-outcome strong{display:block;font:700 13px Manrope;margin-bottom:5px}
+    .roadmap-outcome p{font-size:11px}
+    .roadmap-outcome.success{background:#f3f6f0;border-color:#dce7d7}
+    .roadmap-outcome.unsuccessful{background:#f8f5f1}
+    .roadmap-links{display:flex;flex-wrap:wrap;gap:11px;margin-top:26px}
+    .roadmap-links a{font-size:11px}
+    @media(max-width:900px){.roadmap-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:600px){.roadmap-grid,.roadmap-outcomes{grid-template-columns:1fr}.roadmap-step{min-height:0}}
+
   </style>
 </head>
 <body>
@@ -36,7 +57,7 @@
     <div class="container nav">
       <a class="brand" href="#home" aria-label="Go Global with Priyansh home"><span class="brand-mark">G</span><span>GO GLOBAL<br>WITH PRIYANSH</span></a>
       <nav class="navlinks" id="navlinks" aria-label="Main navigation">
-        <a href="#study">Study abroad</a><a href="#academy">Academy</a><a href="#careers">Careers</a><a href="#resources">Resources</a><a href="#founder">About</a><a href="#creator">Creator space</a>
+        <a href="#study">Study abroad</a><a href="#academy">Academy</a><a href="#careers">Careers</a><a href="#nhs-roadmap">NHS Jobs Map</a><a href="#resources">Resources</a><a href="#founder">About</a><a href="#creator">Creator space</a>
       </nav>
       <div class="nav-actions"><a class="btn btn-dark" href="#contact">Book a consultation ↗</a><button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button></div>
     </div>
@@ -117,6 +138,40 @@
         <p id="noResults" style="display:none;margin-top:18px;font-size:12px">No matching topics. Try another search.</p>
       </div>
     </section>
+
+    <section class="section nhs-roadmap" id="nhs-roadmap">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">UK healthcare careers</span>
+          <h2>Your NHS job application, mapped step by step.</h2>
+          <p>A practical overview of the usual recruitment journey — from finding a vacancy to starting your new role. The exact process can vary by NHS Trust and vacancy.</p>
+        </div>
+        <div class="roadmap-note"><strong>Before you apply:</strong> Read the full job description and person specification. Check essential criteria, required registration or qualifications, location, hours, salary and whether the employer can consider visa sponsorship for that particular vacancy. Never assume sponsorship is available.</div>
+        <div class="roadmap-grid">
+          <article class="roadmap-step"><h3>Find the right vacancy</h3><p>Search NHS Jobs, Trac and individual NHS Trust careers pages. Use suitable job titles, bands, departments and locations.</p></article>
+          <article class="roadmap-step"><h3>Check the criteria</h3><p>Compare your experience and qualifications with every essential and desirable criterion. Check registration, right-to-work and sponsorship wording where relevant.</p></article>
+          <article class="roadmap-step"><h3>Prepare your evidence</h3><p>Update your employment history, education, training and references. Prepare examples that show your skills, achievements and NHS values.</p></article>
+          <article class="roadmap-step"><h3>Complete the application</h3><p>Create or sign in to your account, complete each section accurately and write tailored supporting information against the person specification.</p></article>
+          <article class="roadmap-step"><h3>Submit before the deadline</h3><p>Proofread dates, details and answers, check that all required sections are complete, then submit. Save a copy of your application.</p></article>
+          <article class="roadmap-step"><h3>Shortlisting decision</h3><p>The recruiting team assesses applications against the advertised criteria. If shortlisted, you will usually receive an interview or assessment invitation.</p></article>
+          <article class="roadmap-step"><h3>Interview or assessment</h3><p>Accept the invitation and prepare role-specific examples using the STAR approach. Research the Trust, department, role and values.</p></article>
+          <article class="roadmap-step"><h3>Conditional job offer</h3><p>If selected, read the offer carefully. It is normally conditional until the required pre-employment checks are completed.</p></article>
+          <article class="roadmap-step"><h3>Pre-employment checks</h3><p>Complete identity and right-to-work checks, references, qualification verification and Occupational Health. DBS and professional registration checks apply where required.</p></article>
+          <article class="roadmap-step"><h3>Contract and start date</h3><p>Once checks are satisfactory, agree your start date, review and sign your contract, and prepare for local induction.</p></article>
+        </div>
+        <div class="roadmap-outcomes">
+          <div class="roadmap-outcome success"><strong>✓ If you are successful</strong><p>Conditional offer → pre-employment checks → contract and start date → induction.</p></div>
+          <div class="roadmap-outcome unsuccessful"><strong>↻ If you are not shortlisted or selected</strong><p>Read the outcome message, request feedback where available, strengthen your evidence and apply for another suitable vacancy.</p></div>
+        </div>
+        <div class="roadmap-links">
+          <a class="btn btn-dark" href="https://www.jobs.nhs.uk/candidate/search" target="_blank" rel="noopener">Search NHS Jobs ↗</a>
+          <a class="btn btn-light" href="https://www.trac.jobs/" target="_blank" rel="noopener">Open Trac ↗</a>
+          <a class="btn btn-light" href="https://faq.nhsbsa.nhs.uk/knowledgebase/article/KA-25614/en-us" target="_blank" rel="noopener">NHS Jobs applicant guide ↗</a>
+        </div>
+        <p style="font-size:10px;margin-top:18px">General guidance only. Recruitment steps and checks differ between employers and roles. Always follow the instructions in the vacancy and from the recruiting Trust.</p>
+      </div>
+    </section>
+
     <section class="section" id="founder">
       <div class="container founder-grid">
         <div class="founder-visual"><div class="founder-monogram">PA</div><div class="founder-caption">A journey from India to the UK</div></div>
