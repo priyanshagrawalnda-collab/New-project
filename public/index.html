@@ -23,6 +23,14 @@
     .creator{background:#f0ede5}.creator-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}.creator-panel{background:white;border-radius:22px;padding:30px;border:1px solid var(--line)}.creator-panel h3{font-size:25px;margin:12px 0}.social-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.social{border:1px solid var(--line);padding:11px 14px;border-radius:12px;font-size:11px;font-weight:800;background:#fff}.social:hover{border-color:var(--gold)}.creator-quote{background:var(--navy);color:white;padding:36px;border-radius:22px;min-height:260px;display:flex;flex-direction:column;justify-content:space-between}.creator-quote blockquote{font:italic 27px/1.35 Georgia;margin:0;color:#f1e5ca}.creator-quote small{color:#b8c2d0;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
     .cta-band{background:linear-gradient(110deg,#d9c18f,#c9a96b);padding:52px 0}.cta-inner{display:flex;align-items:center;justify-content:space-between;gap:25px}.cta-inner h2{font-size:clamp(27px,3.3vw,39px);max-width:620px;color:#172338}.cta-inner p{color:#4f4a40;font-size:13px;margin-top:10px}
     .faq-list{max-width:800px}.faq{border-bottom:1px solid var(--line)}.faq button{width:100%;display:flex;justify-content:space-between;gap:15px;text-align:left;padding:21px 0;background:none;border:0;font-weight:800;color:var(--ink);cursor:pointer}.faq button span:last-child{color:#a17f4a;font-size:20px}.faq-answer{display:none;padding:0 35px 20px 0}.faq-answer p{font-size:13px}.faq.open .faq-answer{display:block}
+    .appointment-section{background:#f0ede5}
+    .appointment-panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);overflow:hidden}
+    .appointment-panel-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:5px 5px 18px;border-bottom:1px solid var(--line);margin-bottom:12px}
+    .appointment-panel-head strong,.appointment-panel-head span{display:block}
+    .appointment-panel-head strong{font:800 18px Manrope;color:var(--navy)}
+    .appointment-panel-head span{font-size:11px;color:var(--muted);margin-top:4px}
+    .appointment-footnote{font-size:10px;text-align:center;padding:12px 5px 2px}
+    @media(max-width:600px){.appointment-panel{padding:12px}.appointment-panel-head{align-items:flex-start;flex-direction:column}.appointment-panel-head .btn{width:100%}.calendly-inline-widget{height:820px!important}}
     .contact{background:var(--navy);color:white}.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:55px}.contact .eyebrow{color:var(--gold2)}.contact h2{margin:14px 0 18px}.contact-copy p{color:#b8c2d0;font-size:14px}.contact-note{margin-top:30px;padding:17px;border:1px solid #ffffff25;border-radius:14px;color:#b8c2d0;font-size:11px}.contact-form{background:white;color:var(--ink);padding:28px;border-radius:20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:10px;font-weight:800;color:#596579}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#fbfaf7;padding:12px;outline:none;font-size:12px;color:var(--ink)}.field textarea{min-height:95px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}.form-help{font-size:10px;color:#8992a0;margin-top:12px}.form-message{display:none;margin-top:12px;background:#f4efe3;color:#69532f;padding:12px;border-radius:10px;font-size:11px}
     footer{background:#0b1528;color:#b5becc;padding:35px 0}.footer-main{display:flex;justify-content:space-between;gap:30px;align-items:flex-start}.footer-brand{color:white}.footer-main p{font-size:11px;color:#8996a9;max-width:350px;margin-top:12px}.footer-links{display:flex;flex-wrap:wrap;gap:18px;font-size:11px}.footer-links a:hover{color:var(--gold2)}.footer-bottom{border-top:1px solid #ffffff18;margin-top:27px;padding-top:18px;display:flex;justify-content:space-between;gap:15px;font-size:10px;color:#8290a4}.legal{max-width:700px}
     @media(max-width:980px){.navlinks{gap:14px}.navlinks a{font-size:11px}.hero-grid{gap:20px}.intro-grid,.founder-grid{gap:35px}.countries-grid{grid-template-columns:repeat(2,1fr)}}
@@ -145,7 +153,7 @@
     <div class="container nav">
       <a class="brand" href="#home" aria-label="Go Global with Priyansh home"><span class="brand-mark">G</span><span>GO GLOBAL<br>WITH PRIYANSH</span></a>
       <nav class="navlinks" id="navlinks" aria-label="Main navigation">
-        <a href="#study">Study abroad</a><a href="#academy">Academy</a><a href="#careers">UK Jobs</a><a href="#nhs-roadmap">NHS Jobs Map</a><a href="#resources">Resources</a><a href="#founder">About</a><a href="#creator">Creator space</a>
+        <a href="#study">Study abroad</a><a href="#academy">Academy</a><a href="#careers">UK Jobs</a><a href="#nhs-roadmap">NHS Jobs Map</a><a href="#resources">Resources</a><a href="#appointments">Book appointment</a><a href="#founder">About</a><a href="#creator">Creator space</a>
       </nav>
       <div class="nav-actions"><a class="btn btn-dark" href="#contact">Book a consultation ↗</a><button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button></div>
     </div>
@@ -300,6 +308,23 @@
       <div class="faq"><button type="button"><span>Do you provide immigration or legal advice?</span><span>＋</span></button><div class="faq-answer"><p>This platform provides general educational information only, not regulated immigration or legal advice. For individual immigration matters, use an appropriately authorised adviser and official government guidance.</p></div></div>
       <div class="faq"><button type="button"><span>Are courses and student accounts available now?</span><span>＋</span></button><div class="faq-answer"><p>The academy and student portal are planned features. This first website version is an information and enquiry front end; course delivery, secure accounts and document uploads are not active yet.</p></div></div>
     </div></div></section>
+    <section class="section appointment-section" id="appointments">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Book a one-to-one session</span>
+          <h2>Let's talk about your next step.</h2>
+          <p>Choose a date and available time for a 30-minute appointment. Calendly will guide you through the booking and confirmation process.</p>
+        </div>
+        <div class="appointment-panel">
+          <div class="appointment-panel-head">
+            <div><strong>30-minute consultation</strong><span>Choose your preferred date and time</span></div>
+            <a class="btn btn-gold" href="https://calendly.com/priyanshagrawal003/30min" target="_blank" rel="noopener">Open booking page ↗</a>
+          </div>
+          <div class="calendly-inline-widget" data-url="https://calendly.com/priyanshagrawal003/30min?hide_gdpr_banner=1&background_color=ffffff&text_color=172338&primary_color=c9a96b" style="min-width:320px;height:760px;"></div>
+          <p class="appointment-footnote">Available dates, time slots and any payment details configured for this appointment are shown by Calendly during booking.</p>
+        </div>
+      </div>
+    </section>
     <section class="section contact" id="contact">
       <div class="container contact-grid">
         <div class="contact-copy"><span class="eyebrow">Take the first step</span><h2>Let's make your next move clearer.</h2><p>Tell us what you are exploring. Share a little about your goals and the area where you would like guidance.</p><div class="contact-note">Your enquiry is submitted securely and saved so it can be reviewed. You will receive an acknowledgement by email.</div></div>
@@ -318,6 +343,7 @@
   </main>
   <footer><div class="container"><div class="footer-main"><div><a class="brand footer-brand" href="#home"><span class="brand-mark">G</span><span>GO GLOBAL<br>WITH PRIYANSH</span></a><p>Personal insights and practical guidance for international education, career growth and life abroad.</p></div><div class="footer-links"><a href="#study">Study abroad</a><a href="#academy">Academy</a><a href="#careers">Careers</a><a href="#resources">Resources</a><a href="#founder">Founder</a><a href="#contact">Contact</a><a href="/admin/">Admin</a></div></div><div class="footer-bottom"><span>© <span id="year"></span> Go Global with Priyansh. All rights reserved.</span><span class="legal">Independent platform. No affiliation with the NHS, universities or government bodies. General information only; not immigration or legal advice.</span></div></div></footer>
   <script>
+    (function(){const script=document.createElement("script");script.src="https://assets.calendly.com/assets/external/widget.js";script.async=true;document.head.appendChild(script);})();
     const menuBtn=document.getElementById('menuBtn');
     const navlinks=document.getElementById('navlinks');
     menuBtn.addEventListener('click',()=>{const open=navlinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));menuBtn.textContent=open?'✕':'☰';});
