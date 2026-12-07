@@ -66,8 +66,21 @@ async function api(request, env) {
   if (url.pathname === "/api/admin/login" && request.method === "POST") {
     if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD || !env.SESSION_SECRET) return json({error:"Admin login is not configured yet."},503);
     let d; try { d=await request.json(); } catch { return json({error:"Invalid request"},400); }
+    if (!env.DB) return json({error:"Admin security database is unavailable."},503);
+    await env.DB.exec("CREATE TABLE IF NOT EXISTS admin_login_attempts (ip_hash TEXT PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0, window_started INTEGER NOT NULL)");
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip));
+    const ipHash = [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+    const now = Math.floor(Date.now()/1000);
+    const row = await env.DB.prepare("SELECT attempts,window_started FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).first();
+    if (row && now-row.window_started<600 && row.attempts>=5) return json({error:"Too many attempts. Try again in 10 minutes."},429);
+    if (!row || now-row.window_started>=600) await env.DB.prepare("INSERT INTO admin_login_attempts (ip_hash,attempts,window_started) VALUES (?,0,?) ON CONFLICT(ip_hash) DO UPDATE SET attempts=0,window_started=excluded.window_started").bind(ipHash,now).run();
     const ok = await passwordMatches(d.password || "", env.ADMIN_PASSWORD);
-    if (!ok) return json({error:"Incorrect password."},401);
+    if (!ok) {
+      await env.DB.prepare("UPDATE admin_login_attempts SET attempts=attempts+1 WHERE ip_hash=?").bind(ipHash).run();
+      return json({error:"Incorrect password."},401);
+    }
+    await env.DB.prepare("DELETE FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).run();
     const token = await makeSession(env.ADMIN_EMAIL,env);
     return new Response(JSON.stringify({ok:true}),{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","set-cookie":`gg_admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=28800`}});
   }
