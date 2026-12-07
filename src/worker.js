@@ -6,24 +6,40 @@ async function sendMail(env, to, subject, html, textBody) {
   if (!res.ok) throw new Error("Email provider rejected the message");
   return res.json();
 }
-function b64url(s) { return Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0)); }
+function b64urlBytes(bytes) { let s=""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_"); }
+function fromB64url(s) { const v=s.replace(/-/g,"+").replace(/_/g,"/"); return Uint8Array.from(atob(v+"=".repeat((4-v.length%4)%4)),c=>c.charCodeAt(0)); }
+async function hmac(value, secret) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), {name:"HMAC",hash:"SHA-256"}, false, ["sign","verify"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
+}
+async function makeSession(email, env) {
+  const payload = b64urlBytes(new TextEncoder().encode(JSON.stringify({email,exp:Math.floor(Date.now()/1000)+8*60*60})));
+  const sig = b64urlBytes(await hmac(payload, env.SESSION_SECRET));
+  return payload+"."+sig;
+}
 async function verifyAdmin(request, env) {
-  const token = request.headers.get("Cf-Access-Jwt-Assertion");
-  if (!token || !env.CF_ACCESS_TEAM_DOMAIN || !env.CF_ACCESS_AUD || !env.ADMIN_EMAIL) return false;
+  if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD || !env.SESSION_SECRET) return false;
+  const cookie = request.headers.get("Cookie") || "";
+  const match = cookie.match(/(?:^|;\\s*)gg_admin=([^;]+)/);
+  if (!match) return false;
   try {
-    const [h,p,s] = token.split(".");
-    const header = JSON.parse(new TextDecoder().decode(b64url(h)));
-    const claims = JSON.parse(new TextDecoder().decode(b64url(p)));
-    if (claims.aud !== env.CF_ACCESS_AUD && !(Array.isArray(claims.aud) && claims.aud.includes(env.CF_ACCESS_AUD))) return false;
-    if (claims.iss !== `https://${env.CF_ACCESS_TEAM_DOMAIN}` || claims.exp < Date.now()/1000 || claims.email?.toLowerCase() !== env.ADMIN_EMAIL.toLowerCase()) return false;
-    const jwksRes = await fetch(`https://${env.CF_ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs`);
-    if (!jwksRes.ok) return false;
-    const jwks = await jwksRes.json();
-    const jwk = jwks.keys.find(k => k.kid === header.kid);
-    if (!jwk) return false;
-    const key = await crypto.subtle.importKey("jwk", jwk, { name:"RSASSA-PKCS1-v1_5", hash:"SHA-256" }, false, ["verify"]);
-    return crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64url(s), new TextEncoder().encode(`${h}.${p}`));
+    const [payload, signature] = match[1].split(".");
+    if (!payload || !signature) return false;
+    const expected = await hmac(payload, env.SESSION_SECRET);
+    const supplied = fromB64url(signature);
+    if (expected.length !== supplied.length) return false;
+    let diff=0; for(let i=0;i<expected.length;i++) diff |= expected[i]^supplied[i];
+    if(diff) return false;
+    const claims = JSON.parse(new TextDecoder().decode(fromB64url(payload)));
+    return claims.email?.toLowerCase()===env.ADMIN_EMAIL.toLowerCase() && claims.exp>Date.now()/1000;
   } catch { return false; }
+}
+async function passwordMatches(input, expected) {
+  const a=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(input)));
+  const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(expected)));
+  const x=new Uint8Array(a),y=new Uint8Array(b); let diff=0;
+  for(let i=0;i<x.length;i++) diff|=x[i]^y[i];
+  return diff===0;
 }
 async function api(request, env) {
   const url = new URL(request.url);
@@ -47,8 +63,23 @@ async function api(request, env) {
     } catch (e) { return json({ok:true, notice:"Your enquiry was saved. Email notification is temporarily unavailable."},202); }
     return json({ok:true});
   }
+  if (url.pathname === "/api/admin/login" && request.method === "POST") {
+    if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD || !env.SESSION_SECRET) return json({error:"Admin login is not configured yet."},503);
+    let d; try { d=await request.json(); } catch { return json({error:"Invalid request"},400); }
+    const ok = await passwordMatches(d.password || "", env.ADMIN_PASSWORD);
+    if (!ok) return json({error:"Incorrect password."},401);
+    const token = await makeSession(env.ADMIN_EMAIL,env);
+    return new Response(JSON.stringify({ok:true}),{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","set-cookie":`gg_admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=28800`}});
+  }
+  if (url.pathname === "/api/admin/logout" && request.method === "POST") {
+    return new Response(JSON.stringify({ok:true}),{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","set-cookie":"gg_admin=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0"}});
+  }
+  if (url.pathname === "/api/admin/session" && request.method === "GET") {
+    const authenticated = await verifyAdmin(request,env);
+    return json({authenticated,configured:!!(env.ADMIN_EMAIL&&env.ADMIN_PASSWORD&&env.SESSION_SECRET)});
+  }
   if (url.pathname.startsWith("/api/admin/")) {
-    if (!(await verifyAdmin(request, env))) return json({error:"Unauthorised"},401);
+    if (!(await verifyAdmin(request, env))) return json({error:"Admin login required."},401);
     if (!env.DB) return json({error:"Database is not configured"},503);
     if (url.pathname === "/api/admin/enquiries" && request.method === "GET") {
       const rows = await env.DB.prepare("SELECT id,name,email,interest,country,message,status,created_at FROM enquiries ORDER BY created_at DESC LIMIT 200").all();
