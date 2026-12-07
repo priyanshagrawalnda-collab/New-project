@@ -6,35 +6,6 @@ async function sendMail(env, to, subject, html, textBody) {
   if (!res.ok) throw new Error("Email provider rejected the message");
   return res.json();
 }
-function b64urlBytes(bytes) { let s=""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"); }
-function fromB64url(s) { const v=s.replace(/-/g,"+").replace(/_/g,"/"); return Uint8Array.from(atob(v+"=".repeat((4-v.length%4)%4)),c=>c.charCodeAt(0)); }
-async function hmac(value, secret) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), {name:"HMAC",hash:"SHA-256"}, false, ["sign","verify"]);
-  return new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
-}
-async function makeSession(email, env) {
-  const payload = b64urlBytes(new TextEncoder().encode(JSON.stringify({email,exp:Math.floor(Date.now()/1000)+8*60*60})));
-  const sig = b64urlBytes(await hmac(payload, env.SESSION_SECRET));
-  return payload+"."+sig;
-}
-async function verifyAdmin(request, env) {
-  if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD || !env.SESSION_SECRET) return false;
-  const cookie = request.headers.get("Cookie") || "";
-  const match = cookie.match(/(?:^|;\s*)gg_admin=([^;]+)/);
-  if (!match) return false;
-  try {
-    const [payload, signature] = match[1].split(".");
-    if (!payload || !signature) return false;
-    const expected = await hmac(payload, env.SESSION_SECRET);
-    const supplied = fromB64url(signature);
-    if (expected.length !== supplied.length) return false;
-    let diff=0; for(let i=0;i<expected.length;i++) diff |= expected[i]^supplied[i];
-    if(diff) return false;
-    const claims = JSON.parse(new TextDecoder().decode(fromB64url(payload)));
-    return claims.email?.toLowerCase()===env.ADMIN_EMAIL.toLowerCase() && claims.exp>Date.now()/1000;
-  } catch { return false; }
-}
-
 const ADMIN_EMAIL = "priyanshagrawa003@gmail.com";
 function b64urlBytes(bytes) { let s=""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"); }
 function fromB64url(s) { const v=s.replace(/-/g,"+").replace(/_/g,"/"); return Uint8Array.from(atob(v+"=".repeat((4-v.length%4)%4)),c=>c.charCodeAt(0)); }
