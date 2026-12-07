@@ -12,7 +12,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "my-db-name",
+      "database_name": "goglobaldatabase",
       "database_id": "3fe5ee97-4977-414c-9381-6056c610e35e",
       "migrations_dir": "migrations"
     }
