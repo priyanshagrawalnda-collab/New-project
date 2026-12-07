@@ -56,15 +56,18 @@
   <div class="footer">GO GLOBAL WITH PRIYANSH · CONFIDENTIAL STUDENT ENQUIRIES</div>
 </main>
 <section class="auth-screen" id="authScreen">
-  <div class="auth-card">
+  <form class="auth-card" id="loginForm">
     <div class="eyebrow">GO GLOBAL · PRIVATE AREA</div>
     <h1>Admin sign in</h1>
-    <p>Continue with your authorised Google account to open the private student inbox.</p>
-    <div id="googleButton" style="min-height:44px;margin-top:22px"></div>
+    <p>Sign in to manage your student enquiries.</p>
+    <label for="adminEmail">Email address</label>
+    <input id="adminEmail" type="email" value="priyanshagrawa003@gmail.com" autocomplete="username" required>
+    <label for="adminPassword">Password</label>
+    <input id="adminPassword" type="password" autocomplete="current-password" required>
     <div class="auth-error" id="authError" role="alert"></div>
-  </div>
+    <button class="btn gold" id="loginButton" type="submit">Sign in</button>
+  </form>
 </section>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 const $=s=>document.querySelector(s);
 let enquiries=[],selected=null,currentFilter="all",query="",googleCredential="";
@@ -81,31 +84,27 @@ async function openItem(id,rerender=true){selected=id;if(rerender)renderList();t
 $("#refresh").onclick=()=>load(true);
 $("#search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderList()});
 $("#filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;currentFilter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderList()});
-async function handleGoogleCredential(response){
-  googleCredential=response.credential||"";
-  try{
-    const r=await fetch("/api/admin/session",{headers:{Authorization:"Bearer "+googleCredential},cache:"no-store"});
-    const s=await r.json();
-    if(!r.ok||!s.authenticated){googleCredential="";throw Error("Please use priyanshagrawa003@gmail.com to sign in.");}
-    $("#authScreen").hidden=true;$("#logout").hidden=false;await load(false);
-  }catch(e){$("#authError").textContent=e.message||"Google sign-in could not be verified.";}
-}
 async function boot(){
   try{
-    const configResponse=await fetch("/api/admin/config",{cache:"no-store"});
-    const config=await configResponse.json();
-    if(!config.clientId){$("#authError").textContent="Google sign-in setup is not complete yet. The Google OAuth Client ID must be added to the Worker.";return;}
-    for(let i=0;i<60&&!window.google?.accounts?.id;i++) await new Promise(resolve=>setTimeout(resolve,100));
-    if(!window.google?.accounts?.id){$("#authError").textContent="Google sign-in did not load. Please refresh the page.";return;}
-    google.accounts.id.initialize({client_id:config.clientId,callback:handleGoogleCredential,auto_select:false});
-    google.accounts.id.renderButton($("#googleButton"),{type:"standard",theme:"outline",size:"large",text:"continue_with",shape:"rectangular",width:320});
-  }catch(e){$("#authError").textContent="Could not initialise Google sign-in. Please refresh.";}
+    const r=await fetch("/api/admin/session",{cache:"no-store"});
+    const s=await r.json();
+    if(!s.configured){$("#authError").textContent="Admin login needs its password configured once in the website settings.";return;}
+    if(s.authenticated){$("#authScreen").hidden=true;$("#logout").hidden=false;await load(false);}
+  }catch(e){$("#authError").textContent="Could not check sign-in. Please refresh.";}
 }
-$("#logout").onclick=()=>{
-  googleCredential="";if(window.google?.accounts?.id)google.accounts.id.disableAutoSelect();
-  $("#logout").hidden=true;$("#authScreen").hidden=false;
+$("#loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();const b=$("#loginButton"),err=$("#authError");b.disabled=true;err.textContent="";
+  try{
+    const r=await fetch("/api/admin/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:$("#adminEmail").value,password:$("#adminPassword").value}),cache:"no-store"});
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Sign-in failed.");
+    $("#authScreen").hidden=true;$("#logout").hidden=false;$("#adminPassword").value="";await load(false);
+  }catch(x){err.textContent=x.message;}
+  finally{b.disabled=false;}
+});
+$("#logout").onclick=async()=>{
+  await fetch("/api/admin/logout",{method:"POST"});$("#logout").hidden=true;$("#authScreen").hidden=false;
   $("#detail").innerHTML='<div class="detail-empty"><div><div class="empty-icon">✉</div><strong>Signed out</strong><p>Sign in to access private enquiries.</p></div></div>';
-  $("#list").innerHTML='<div class="empty">Sign in to load enquiries.</div>';$("#authError").textContent="";
+  $("#list").innerHTML='<div class="empty">Sign in to load enquiries.</div>';
 };
 boot();
 </script>
