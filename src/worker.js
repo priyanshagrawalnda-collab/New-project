@@ -36,29 +36,34 @@ async function verifyAdmin(request, env) {
 }
 
 const ADMIN_EMAIL = "priyanshagrawa003@gmail.com";
-const GOOGLE_CLIENT_ID = ""; // Set this to the public Web OAuth Client ID.
-async function googleAdminEmail(request, env) {
-  if (!GOOGLE_CLIENT_ID) return null;
-  const auth = request.headers.get("Authorization") || "";
-  if (!auth.startsWith("Bearer ")) return null;
-  const token = auth.slice(7);
-  if (!token || token.length > 5000) return null;
-  try {
-    const response = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(token));
-    if (!response.ok) return null;
-    const claims = await response.json();
-    if (claims.aud !== GOOGLE_CLIENT_ID || String(claims.email_verified) !== "true") return null;
-    if (String(claims.email || "").toLowerCase() !== ADMIN_EMAIL || Number(claims.exp) <= Date.now()/1000) return null;
-    return ADMIN_EMAIL;
-  } catch { return null; }
+function b64urlBytes(bytes) { let s=""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"); }
+function fromB64url(s) { const v=s.replace(/-/g,"+").replace(/_/g,"/"); return Uint8Array.from(atob(v+"=".repeat((4-v.length%4)%4)),c=>c.charCodeAt(0)); }
+async function hmac(value, secret) {
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(value)));
 }
-
-async function passwordMatches(input, expected) {
-  const a=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(input)));
-  const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(expected)));
-  const x=new Uint8Array(a),y=new Uint8Array(b); let diff=0;
-  for(let i=0;i<x.length;i++) diff|=x[i]^y[i];
-  return diff===0;
+async function makeSession(env) {
+  const payload=b64urlBytes(new TextEncoder().encode(JSON.stringify({email:ADMIN_EMAIL,exp:Math.floor(Date.now()/1000)+8*60*60})));
+  return payload+"."+b64urlBytes(await hmac(payload,env.SESSION_SECRET));
+}
+async function verifyAdmin(request,env) {
+  if(!env.ADMIN_PASSWORD||!env.SESSION_SECRET)return false;
+  const match=(request.headers.get("Cookie")||"").match(/(?:^|;\\s*)gg_admin=([^;]+)/);
+  if(!match)return false;
+  try {
+    const [payload,sig]=match[1].split(".");
+    const expected=await hmac(payload,env.SESSION_SECRET),supplied=fromB64url(sig);
+    if(expected.length!==supplied.length)return false;
+    let diff=0;for(let i=0;i<expected.length;i++)diff|=expected[i]^supplied[i];
+    if(diff)return false;
+    const claims=JSON.parse(new TextDecoder().decode(fromB64url(payload)));
+    return claims.email===ADMIN_EMAIL&&claims.exp>Date.now()/1000;
+  }catch{return false;}
+}
+async function passwordMatches(input,expected) {
+  const a=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(input))));
+  const b=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(expected))));
+  let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;
 }
 async function api(request, env) {
   const url = new URL(request.url);
@@ -82,18 +87,21 @@ async function api(request, env) {
     } catch (e) { return json({ok:true, notice:"Your enquiry was saved. Email notification is temporarily unavailable."},202); }
     return json({ok:true});
   }
-  if (url.pathname === "/api/admin/config" && request.method === "GET") {
-    return json({clientId: GOOGLE_CLIENT_ID || null});
+  if (url.pathname === "/api/admin/login" && request.method === "POST") {
+    if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) return json({error:"Admin login is not configured."},503);
+    let d; try { d=await request.json(); } catch { return json({error:"Invalid request"},400); }
+    if (String(d.email||"").trim().toLowerCase()!==ADMIN_EMAIL || !(await passwordMatches(d.password||"",env.ADMIN_PASSWORD))) return json({error:"Email or password is incorrect."},401);
+    const token=await makeSession(env);
+    return new Response(JSON.stringify({ok:true}),{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","set-cookie":`gg_admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=28800`}});
   }
   if (url.pathname === "/api/admin/logout" && request.method === "POST") {
     return new Response(JSON.stringify({ok:true}),{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","set-cookie":"gg_admin=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0"}});
   }
   if (url.pathname === "/api/admin/session" && request.method === "GET") {
-    const email = await googleAdminEmail(request, env);
-    return json({authenticated: !!email, configured: !!GOOGLE_CLIENT_ID});
+    return json({authenticated: await verifyAdmin(request,env), configured: !!(env.ADMIN_PASSWORD&&env.SESSION_SECRET)});
   }
   if (url.pathname.startsWith("/api/admin/")) {
-    if (!(await googleAdminEmail(request, env))) return json({error:"Sign in with the authorised Google account."},401);
+    if (!(await verifyAdmin(request, env))) return json({error:"Admin login required."},401);
     if (!env.DB) return json({error:"Database is not configured"},503);
     if (url.pathname === "/api/admin/enquiries" && request.method === "GET") {
       const rows = await env.DB.prepare("SELECT id,name,email,interest,country,message,status,created_at FROM enquiries ORDER BY created_at DESC LIMIT 200").all();
