@@ -51,7 +51,7 @@ async function api(request, env) {
     if (!(await verifyAdmin(request, env))) return json({error:"Unauthorised"},401);
     if (!env.DB) return json({error:"Database is not configured"},503);
     if (url.pathname === "/api/admin/enquiries" && request.method === "GET") {
-      const rows = await env.DB.prepare("SELECT id,name,email,interest,country,status,created_at FROM enquiries ORDER BY created_at DESC LIMIT 200").all();
+      const rows = await env.DB.prepare("SELECT id,name,email,interest,country,message,status,created_at FROM enquiries ORDER BY created_at DESC LIMIT 200").all();
       return json({enquiries:rows.results||[]});
     }
     const replyMatch = url.pathname.match(/^\/api\/admin\/enquiries\/([a-f0-9-]+)\/reply$/i);
