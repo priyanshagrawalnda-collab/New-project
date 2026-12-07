@@ -28,6 +28,23 @@
     @media(max-width:980px){.navlinks{gap:14px}.navlinks a{font-size:11px}.hero-grid{gap:20px}.intro-grid,.founder-grid{gap:35px}.countries-grid{grid-template-columns:repeat(2,1fr)}}
     @media(max-width:760px){.container{width:min(100% - 32px,560px)}.topline .container{justify-content:center}.topline .top-right{display:none}.nav{height:68px}.menu-btn{display:block}.navlinks{display:none;position:absolute;left:16px;right:16px;top:68px;background:white;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:16px;padding:16px;flex-direction:column;align-items:stretch;gap:0}.navlinks.open{display:flex}.navlinks a{padding:12px 8px;border-bottom:1px solid #f1eee7;font-size:13px}.nav-actions .btn{display:none}.hero{padding:66px 0 60px}.hero-grid{grid-template-columns:1fr}.hero-art{min-height:330px;margin-top:5px}.globe{width:285px}.float-one{right:0;top:20px}.float-two{left:0;bottom:20px}.hero-stats{gap:18px;justify-content:space-between}.hero-stats strong{font-size:18px}.section{padding:72px 0}.intro-grid,.founder-grid,.creator-grid,.contact-grid{grid-template-columns:1fr;gap:28px}.intro-aside{min-height:240px}.cards,.resource-list{grid-template-columns:1fr}.academy-grid{grid-template-columns:1fr}.academy-foot,.cta-inner,.footer-main{flex-direction:column;align-items:flex-start}.resource-top{align-items:flex-start;flex-direction:column}.resource-search{width:100%}.founder-visual{min-height:300px;order:2}.founder-copy{order:1}.creator-quote{min-height:220px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.footer-bottom{flex-direction:column}.section-head{margin-bottom:30px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+    /* Founder profile — editorial, premium introduction */
+    .founder-intro-head{max-width:720px;margin:0 auto 32px;text-align:center}
+    .founder-intro-head .eyebrow{justify-content:center}
+    .founder-kicker{font:italic 17px Georgia,serif;color:#8b795c;margin-top:12px}
+    .founder-premium-grid{align-items:stretch;gap:58px}
+    .founder-premium-grid .founder-visual{min-height:560px}
+    .founder-visual-seal{position:absolute;top:24px;left:25px;color:#e8d6ad;font-size:8px;line-height:1.5;letter-spacing:.2em;font-weight:800}
+    .founder-role{display:inline-block;color:#9b7945;font-size:9px;font-weight:800;letter-spacing:.2em;margin-bottom:12px}
+    .founder-copy h2{font-size:clamp(36px,4.2vw,52px);margin:0 0 12px}
+    .founder-tagline{font:italic 21px/1.4 Georgia,serif;letter-spacing:0;color:#9a7948;margin:0 0 24px}
+    .founder-copy p{font-size:14px;line-height:1.9;margin-bottom:15px}
+    .founder-copy p strong{color:#26364c}
+    .founder-signoff{display:flex;flex-direction:column;gap:2px;margin:27px 0 8px;padding-top:18px;border-top:1px solid var(--line);width:max-content;min-width:210px}
+    .founder-signoff span{font-size:10px;color:#8790a0}
+    .founder-signoff strong{font:italic 27px Georgia,serif;color:#9b7945}
+    @media(max-width:760px){.founder-intro-head{text-align:left;margin-bottom:25px}.founder-intro-head .eyebrow{justify-content:flex-start}.founder-premium-grid{gap:28px}.founder-premium-grid .founder-visual{min-height:290px}.founder-copy h2{font-size:38px}.founder-tagline{font-size:19px}}
+
 
 
     .drive-map-wrap{position:relative;background:linear-gradient(145deg,#f7f2e7,#dce9dc 48%,#f7f1e5);border:1px solid #d4dfd2;border-radius:28px;padding:18px;overflow:hidden;box-shadow:0 28px 70px rgba(25,48,38,.18),inset 0 1px 0 #fff}
@@ -250,9 +267,23 @@
     </section>
 
     <section class="section" id="founder">
-      <div class="container founder-grid">
-        <div class="founder-visual"><div class="founder-monogram">PA</div><div class="founder-caption">A journey from India to the UK</div></div>
-        <div class="founder-copy"><span class="eyebrow">Meet Priyansh</span><h2>My journey. Your possibilities.</h2><p>I’m Priyansh Agrawal — a biomedical science graduate from India, now based in the UK, with an MSc in Biomedical Laboratory Science and experience working in NHS laboratory services. My journey has included adapting to a new country, navigating higher education and building professional experience step by step.</p><p>Through Go Global with Priyansh, I share practical information, lessons from my own journey and resources to help others explore education and career opportunities with greater clarity. I believe good guidance should be honest, accessible and realistic — without false promises or one-size-fits-all advice.</p><div class="founder-pills"><span class="pill">MSc Biomedical Laboratory Science</span><span class="pill">NHS experience</span><span class="pill">India → UK journey</span><span class="pill">Content creator</span></div><a class="text-link" href="https://www.instagram.com/iampriyanshagrawal/" target="_blank" rel="noopener">Follow the journey on Instagram ↗</a></div>
+      <div class="container">
+        <div class="founder-intro-head"><span class="eyebrow">About · Founder</span><p class="founder-kicker">The person behind the journey</p></div>
+        <div class="founder-grid founder-premium-grid">
+          <div class="founder-visual"><div class="founder-monogram">PA</div><div class="founder-caption">From India to the United Kingdom</div><span class="founder-visual-seal">GO GLOBAL<br>WITH PRIYANSH</span></div>
+          <div class="founder-copy">
+            <span class="founder-role">FOUNDER</span>
+            <h2>Priyansh Agrawal</h2>
+            <h3 class="founder-tagline">Turning international aspirations into achievable journeys.</h3>
+            <p>Priyansh Agrawal’s journey has taken him from India to the United Kingdom, where he pursued his higher education and earned a Master’s degree in Biomedical Laboratory Science from Sheffield Hallam University, following his undergraduate studies in Microbiology.</p>
+            <p>Having built his professional career within the United Kingdom’s National Health Service (NHS), Priyansh brings first-hand industry experience and practical insights into the UK’s professional working environment.</p>
+            <p>His own experience of adapting to a new country, navigating international education and building a career abroad inspired him to create <strong>Go Global with Priyansh</strong> — a platform to help others explore global university opportunities and navigate UK career pathways with greater clarity.</p>
+            <p>His approach is rooted in honest information, practical guidance and the belief that every international journey deserves a well-informed beginning.</p>
+            <div class="founder-pills"><span class="pill">MSc · Sheffield Hallam University</span><span class="pill">NHS professional experience</span><span class="pill">India → UK</span><span class="pill">International education</span></div>
+            <div class="founder-signoff"><span>With purpose,</span><strong>Priyansh Agrawal</strong></div>
+            <a class="text-link" href="https://www.instagram.com/iampriyanshagrawal/" target="_blank" rel="noopener">Discover more of my journey ↗</a>
+          </div>
+        </div>
       </div>
     </section>
     <section class="section creator" id="creator">
