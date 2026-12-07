@@ -302,15 +302,15 @@
     </div></div></section>
     <section class="section contact" id="contact">
       <div class="container contact-grid">
-        <div class="contact-copy"><span class="eyebrow">Take the first step</span><h2>Let's make your next move clearer.</h2><p>Tell us what you are exploring. Share a little about your goals and the area where you would like guidance.</p><div class="contact-note">This initial website preview does not yet send or store enquiries. A secure contact service will be connected before collecting real student information.</div></div>
+        <div class="contact-copy"><span class="eyebrow">Take the first step</span><h2>Let's make your next move clearer.</h2><p>Tell us what you are exploring. Share a little about your goals and the area where you would like guidance.</p><div class="contact-note">Your enquiry is submitted securely and saved so it can be reviewed. You will receive an acknowledgement by email.</div></div>
         <form class="contact-form" id="contactForm">
           <div class="form-grid">
             <div class="field"><label for="name">Your name</label><input id="name" name="name" required placeholder="Full name"></div>
             <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" required placeholder="you@example.com"></div>
             <div class="field"><label for="interest">I'm interested in</label><select id="interest" name="interest" required><option value="">Choose a topic</option><option>Study abroad</option><option>Education guidance</option><option>Career guidance</option><option>NHS career support</option><option>Academy updates</option><option>Other</option></select></div>
             <div class="field"><label for="country">Preferred destination (optional)</label><input id="country" name="country" placeholder="e.g. United Kingdom"></div>
-            <div class="field full"><label for="message">How can we help?</label><textarea id="message" name="message" placeholder="Tell us a little about your plans…"></textarea></div>
-            <div class="field full"><button class="btn btn-gold" type="submit">Preview enquiry <span>↗</span></button><p class="form-help">Demo form only — nothing is sent or saved at this stage.</p><div class="form-message" id="formMessage" role="status"></div></div>
+            <div class="field full"><label for="message">How can we help?</label><textarea id="message" name="message" required placeholder="Tell us a little about your plans…"></textarea></div>
+            <div class="field full"><div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label for="website">Leave this field empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div><button class="btn btn-gold" id="contactSubmit" type="submit">Send enquiry <span>↗</span></button><p class="form-help">Your details are used only to respond to this enquiry.</p><div class="form-message" id="formMessage" role="status" aria-live="polite"></div></div>
           </div>
         </form>
       </div>
@@ -325,7 +325,7 @@
     document.querySelectorAll('.faq button').forEach(btn=>btn.addEventListener('click',()=>{const item=btn.parentElement;item.classList.toggle('open');btn.querySelector('span:last-child').textContent=item.classList.contains('open')?'−':'＋';}));
     const search=document.getElementById('resourceSearch');
     search.addEventListener('input',()=>{const q=search.value.toLowerCase().trim();let count=0;document.querySelectorAll('.resource').forEach(card=>{const match=(card.dataset.search+' '+card.innerText).toLowerCase().includes(q);card.classList.toggle('hidden',!match);if(match)count++;});document.getElementById('noResults').style.display=count?'none':'block';});
-    document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();const data=new FormData(e.currentTarget);document.getElementById('formMessage').style.display='block';document.getElementById('formMessage').textContent='Preview only: your enquiry has not been sent or stored. A secure form connection is needed before this can go live.';});
+    document.getElementById('contactForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const button=document.getElementById('contactSubmit');const box=document.getElementById('formMessage');const data=Object.fromEntries(new FormData(form).entries());button.disabled=true;button.textContent='Sending…';box.style.display='block';box.textContent='Sending your enquiry securely…';try{const response=await fetch('/api/enquiries',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Your enquiry could not be sent. Please try again.');form.reset();box.textContent='Thank you — your enquiry has been received. We will be in touch by email.';}catch(error){box.textContent=error.message||'Something went wrong. Please try again.';}finally{button.disabled=false;button.innerHTML='Send enquiry <span>↗</span>';} });
     // Interactive NHS road trip: the candidate car advances only after a step is completed.
     (function(){
       const grid=document.getElementById('simpleRoadmapGrid');
