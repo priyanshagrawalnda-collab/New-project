@@ -36,8 +36,9 @@ async function verifyAdmin(request, env) {
 }
 
 const ADMIN_EMAIL = "priyanshagrawa003@gmail.com";
+const GOOGLE_CLIENT_ID = ""; // Set this to the public Web OAuth Client ID.
 async function googleAdminEmail(request, env) {
-  if (!env.GOOGLE_CLIENT_ID) return null;
+  if (!GOOGLE_CLIENT_ID) return null;
   const auth = request.headers.get("Authorization") || "";
   if (!auth.startsWith("Bearer ")) return null;
   const token = auth.slice(7);
@@ -46,7 +47,7 @@ async function googleAdminEmail(request, env) {
     const response = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(token));
     if (!response.ok) return null;
     const claims = await response.json();
-    if (claims.aud !== env.GOOGLE_CLIENT_ID || String(claims.email_verified) !== "true") return null;
+    if (claims.aud !== GOOGLE_CLIENT_ID || String(claims.email_verified) !== "true") return null;
     if (String(claims.email || "").toLowerCase() !== ADMIN_EMAIL || Number(claims.exp) <= Date.now()/1000) return null;
     return ADMIN_EMAIL;
   } catch { return null; }
@@ -82,14 +83,14 @@ async function api(request, env) {
     return json({ok:true});
   }
   if (url.pathname === "/api/admin/config" && request.method === "GET") {
-    return json({clientId: env.GOOGLE_CLIENT_ID || null});
+    return json({clientId: GOOGLE_CLIENT_ID || null});
   }
   if (url.pathname === "/api/admin/logout" && request.method === "POST") {
     return new Response(JSON.stringify({ok:true}),{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","set-cookie":"gg_admin=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0"}});
   }
   if (url.pathname === "/api/admin/session" && request.method === "GET") {
     const email = await googleAdminEmail(request, env);
-    return json({authenticated: !!email, configured: !!env.GOOGLE_CLIENT_ID});
+    return json({authenticated: !!email, configured: !!GOOGLE_CLIENT_ID});
   }
   if (url.pathname.startsWith("/api/admin/")) {
     if (!(await googleAdminEmail(request, env))) return json({error:"Sign in with the authorised Google account."},401);
