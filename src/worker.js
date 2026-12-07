@@ -6,7 +6,7 @@ async function sendMail(env, to, subject, html, textBody) {
   if (!res.ok) throw new Error("Email provider rejected the message");
   return res.json();
 }
-function b64urlBytes(bytes) { let s=""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_"); }
+function b64urlBytes(bytes) { let s=""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"); }
 function fromB64url(s) { const v=s.replace(/-/g,"+").replace(/_/g,"/"); return Uint8Array.from(atob(v+"=".repeat((4-v.length%4)%4)),c=>c.charCodeAt(0)); }
 async function hmac(value, secret) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), {name:"HMAC",hash:"SHA-256"}, false, ["sign","verify"]);
@@ -20,7 +20,7 @@ async function makeSession(email, env) {
 async function verifyAdmin(request, env) {
   if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD || !env.SESSION_SECRET) return false;
   const cookie = request.headers.get("Cookie") || "";
-  const match = cookie.match(/(?:^|;\\s*)gg_admin=([^;]+)/);
+  const match = cookie.match(/(?:^|;\s*)gg_admin=([^;]+)/);
   if (!match) return false;
   try {
     const [payload, signature] = match[1].split(".");
