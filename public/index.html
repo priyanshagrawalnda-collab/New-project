@@ -461,6 +461,24 @@
       .pathways,.creator,.appointment-section{background:#f3f6fc}
     }
 
+  
+    /* Colourful navigation tabs */
+    .navlinks{gap:9px}
+    .navlinks a{display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border-radius:999px;font-weight:800;transition:background .2s,color .2s,transform .2s}
+    .navlinks a:nth-child(1){background:#e4efff;color:#2455a4}
+    .navlinks a:nth-child(2){background:#e6f5ee;color:#247451}
+    .navlinks a:nth-child(3){background:#fff0dc;color:#98601e}
+    .navlinks a:nth-child(4){background:#f1eaff;color:#7045a5}
+    .navlinks a:nth-child(5){background:#ffe9ed;color:#a8425c}
+    .navlinks a:nth-child(6){background:#e2f4f7;color:#216d7c}
+    .navlinks a:hover{filter:saturate(1.15);transform:translateY(-2px);box-shadow:0 5px 14px #17294518}
+    @media(max-width:760px){
+      .navlinks{gap:7px;background:#f8fbff;padding:14px}
+      .navlinks a{width:100%;justify-content:flex-start;padding:12px 14px;border:0!important;border-radius:12px}
+      .navlinks a:nth-child(odd){background:#e4efff;color:#2455a4}
+      .navlinks a:nth-child(even){background:#fff0dc;color:#98601e}
+    }
+
   </style>
 </head>
 <body>
