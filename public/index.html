@@ -341,17 +341,26 @@
     <section class="section appointment-section" id="appointments">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Book a one-to-one session</span>
-          <h2>Let's talk about your next step.</h2>
-          <p>Choose a date and available time for a 30-minute appointment. Calendly will guide you through the booking and confirmation process.</p>
+          <span class="eyebrow">Consultation & enquiries</span>
+          <h2>Start with the support you need.</h2>
+          <p>General enquiries are free. For dedicated, personalised guidance, book a private 30-minute consultation.</p>
         </div>
-        <div class="appointment-panel">
-          <div class="appointment-panel-head">
-            <div><strong>30-minute consultation</strong><span>Choose your preferred date and time</span></div>
-            <a class="btn btn-gold" href="https://calendly.com/priyanshagrawal003/30min" target="_blank" rel="noopener">Open booking page ↗</a>
-          </div>
-          <div class="calendly-inline-widget" data-url="https://calendly.com/priyanshagrawal003/30min?hide_gdpr_banner=1&background_color=ffffff&text_color=172338&primary_color=c9a96b" style="min-width:320px;height:760px;"></div>
-          <p class="appointment-footnote">Available dates, time slots and any payment details configured for this appointment are shown by Calendly during booking.</p>
+        <div class="cards">
+          <article class="card">
+            <span class="card-tag">No charge</span>
+            <h3>Free General Enquiry</h3>
+            <p>Ask about our services, share your goals and receive initial information. No booking fee.</p>
+            <a class="btn btn-dark" href="#contact">Send a free enquiry ↗</a>
+          </article>
+          <article class="card">
+            <span class="card-tag">One-to-one · 30 minutes</span>
+            <h3>Personal Consultation</h3>
+            <p>Dedicated time to discuss your circumstances and receive personalised guidance.</p>
+            <p style="margin:15px 0 5px"><strong style="font:800 30px Manrope;color:var(--navy)">£15</strong> <span>UK / international</span></p>
+            <p><strong style="font:800 22px Manrope;color:var(--navy)">₹1,799</strong> <span>India</span></p>
+            <p class="form-help">Payment is required before a consultation time is confirmed. Booking will open once online payment is enabled.</p>
+            <a class="btn btn-gold" href="#contact">Enquire about a personal consultation ↗</a>
+          </article>
         </div>
       </div>
     </section>
@@ -394,7 +403,6 @@
   </main>
   <footer><div class="container"><div class="footer-main"><div><a class="brand footer-brand" href="#home"><span class="brand-mark">G</span><span>GO GLOBAL<br>WITH PRIYANSH</span></a><p>Personal insights and practical guidance for international education, career growth and life abroad.</p></div><div class="footer-links"><a href="#study">Study abroad</a><a href="#academy">Academy</a><a href="#careers">Careers</a><a href="#resources">Resources</a><a href="#founder">Founder</a><a href="#contact">Contact</a><a href="/admin/">Admin</a></div></div><div class="footer-bottom"><span>© <span id="year"></span> Go Global with Priyansh. All rights reserved.</span><span class="legal">Independent platform. No affiliation with the NHS, universities or government bodies. General information only; not immigration or legal advice.</span></div></div></footer>
   <script>
-    (function(){const script=document.createElement("script");script.src="https://assets.calendly.com/assets/external/widget.js";script.async=true;document.head.appendChild(script);})();
     const menuBtn=document.getElementById('menuBtn');
     const navlinks=document.getElementById('navlinks');
     menuBtn.addEventListener('click',()=>{const open=navlinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));menuBtn.textContent=open?'✕':'☰';});
