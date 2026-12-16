@@ -19,7 +19,7 @@ async function makeSession(env) {
 }
 async function verifyAdmin(request,env) {
   if(!env.ADMIN_PASSWORD||!env.SESSION_SECRET)return false;
-  const match=(request.headers.get("Cookie")||"").match(/(?:^|;\\s*)gg_admin=([^;]+)/);
+  const match=(request.headers.get("Cookie")||"").match(/(?:^|;\s*)gg_admin=([^;]+)/);
   if(!match)return false;
   try {
     const [payload,sig]=match[1].split(".");
