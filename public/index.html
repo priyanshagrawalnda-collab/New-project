@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#243b34">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Let’s Go Global — personal guidance for international education, career growth and life abroad.">
   <title>Let’s Go Global | Your next chapter starts here</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -287,7 +287,108 @@
     }
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-</style>
+
+    /* Minimal, education-led visual refresh */
+    :root{--navy:#172b4d;--navy2:#20385e;--ink:#172033;--muted:#667085;--gold:#315ee7;--gold2:#dce6ff;--ivory:#fff;--white:#fff;--line:#e8ebf0;--soft:#f6f8fc;--shadow:0 8px 28px rgba(23,32,51,.06);--radius:12px}
+    body{background:#fff;color:#172033;font-family:"DM Sans",Arial,sans-serif;line-height:1.65}
+    .container{width:min(1160px,calc(100% - 48px))}
+    .topline{display:none}
+    header{background:#ffffff;border-bottom:1px solid #edf0f4;backdrop-filter:none}
+    .nav{height:76px}
+    .brand{font-size:15px;letter-spacing:-.02em;gap:9px}
+    .brand-mark{width:34px;height:34px;border-radius:8px;background:#315ee7;color:#fff;border:0;font-family:Manrope,sans-serif;font-size:18px}
+    .navlinks{gap:28px;color:#46536a;font-size:13px}
+    .navlinks a:hover,.text-link{color:#315ee7}
+    .btn{border-radius:7px;padding:13px 19px;transition:background .18s ease,border-color .18s ease}
+    .btn:hover{transform:none;box-shadow:none}
+    .btn-gold{background:#315ee7;color:#fff}
+    .btn-gold:hover{background:#244dcc}
+    .btn-dark{background:#172b4d;color:#fff}
+    .btn-light{background:#fff;color:#172b4d;border-color:#dce2eb}
+    .btn-outline{border-color:#dce2eb;color:#172b4d}
+    .hero{background:#fff;color:#172033;padding:76px 0 72px}
+    .hero:before,.hero:after{display:none}
+    .hero-grid{grid-template-columns:1fr;gap:0}
+    .hero-grid>.hero-art{display:none}
+    .hero .eyebrow,.eyebrow{color:#315ee7}
+    .eyebrow:before{background:#315ee7}
+    .hero h1{max-width:780px;font-size:clamp(42px,6vw,68px);font-weight:700;letter-spacing:-.055em;margin:18px 0}
+    .hero h1 span{color:#315ee7;font-family:Manrope,sans-serif;font-style:normal;font-weight:700}
+    .hero-copy{color:#5f6b7d;font-size:18px;max-width:640px;line-height:1.7}
+    .hero-ctas{margin-top:26px}
+    .hero-note{color:#667085;margin-top:25px}
+    .note-dot{background:#315ee7;box-shadow:none}
+    .hero-stats{border-color:#e8ebf0;max-width:590px}
+    .hero-stats strong{color:#172b4d}
+    .hero-stats span{color:#667085}
+    .trust-strip{border-bottom:1px solid #edf0f4;background:#f8faff}
+    .trust-inner{padding:18px 0}
+    .trust-item{color:#46536a}
+    .trust-item b{color:#315ee7}
+    .section{padding:82px 0}
+    h1,h2,h3,h4{letter-spacing:-.035em}
+    h2{font-size:clamp(30px,3.7vw,44px)}
+    .section-head{margin-bottom:34px}
+    .section-head h2{margin:12px 0}
+    .section-head p{font-size:15px}
+    .intro-grid{gap:58px}
+    .intro-aside{background:#f6f8fc;color:#172033;border:1px solid #e8ebf0;border-radius:12px;min-height:260px}
+    .intro-aside .eyebrow{color:#315ee7}
+    .intro-aside h3{font-size:25px}
+    .intro-aside p{color:#667085}
+    .intro-aside:after{color:#315ee70a}
+    .pathways,.creator,.appointment-section{background:#f8faff}
+    .cards{gap:16px}
+    .card,.resource,.country,.creator-panel,.appointment-panel,.upi-panel{border-radius:10px;box-shadow:none}
+    .card{padding:23px;border:1px solid #e8ebf0}
+    .card:hover,.country:hover{transform:none;box-shadow:0 8px 24px rgba(23,32,51,.06);border-color:#cbd7f7}
+    .card-icon{border-radius:9px;background:#eef3ff;color:#315ee7}
+    .card-tag{border-radius:4px;background:#eef3ff;color:#315ee7}
+    .countries-grid{gap:12px}
+    .country{border-radius:9px;padding:16px}
+    .flag{border-radius:8px;background:#f1f4fa}
+    .academy{background:#172b4d}
+    .academy:after{display:none}
+    .course{border-radius:10px;background:#ffffff08}
+    .course-num,.course-label{color:#b9caff}
+    .resources{background:#fff}
+    .resource{border-radius:9px;padding:20px}
+    .resource a{color:#315ee7}
+    .founder-visual{background:#eef3ff;border-radius:12px}
+    .founder-visual:before{border-color:#315ee733;box-shadow:0 0 0 35px #315ee70a,0 0 0 70px #315ee706}
+    .founder-monogram{color:#315ee7}
+    .founder-caption,.founder-visual-seal{color:#53627a}
+    .founder-role{color:#315ee7}
+    .founder-tagline{color:#315ee7}
+    .founder-pills .pill{border-radius:5px;background:#f8faff}
+    .creator-panel{border-radius:10px}
+    .creator-quote{background:#172b4d;border-radius:10px}
+    .creator-quote blockquote{font-family:Manrope,sans-serif;font-style:normal;font-size:23px}
+    .cta-band{background:#eef3ff;padding:42px 0}
+    .cta-inner h2{color:#172033}
+    .cta-inner p{color:#667085}
+    .faq button span:last-child{color:#315ee7}
+    .appointment-panel,.upi-panel{border:1px solid #e8ebf0}
+    .upi-qr-wrap{border-radius:9px;background:#f8faff}
+    .contact{background:#172b4d}
+    .contact-form{border-radius:10px}
+    .field input,.field select,.field textarea{border-radius:6px;background:#fff}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:#315ee7}
+    footer{background:#101d34}
+    @media(max-width:760px){
+      .container{width:min(100% - 36px,560px)}
+      .nav{height:68px}
+      .navlinks{top:68px;border-radius:8px;box-shadow:0 8px 24px rgba(23,32,51,.08)}
+      .hero{padding:58px 0 52px}
+      .hero-copy{font-size:16px}
+      .hero-stats{gap:14px}
+      .section{padding:62px 0}
+      .intro-grid,.founder-grid{gap:26px}
+      .intro-aside{min-height:220px}
+      .founder-visual{min-height:270px}
+    }
+
+  </style>
 </head>
 <body>
   <div class="topline"><div class="container"><span>Let’s Go Global · Education, careers & life abroad</span><span class="top-right">Practical guidance. Clear next steps. A wider world. &nbsp; <a href="#contact">Speak with us ↗</a></span></div></div>
