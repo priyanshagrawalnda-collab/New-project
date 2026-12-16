@@ -54,7 +54,7 @@ async function api(request, env) {
     const details = `<h2>New website enquiry</h2><p><b>Name:</b> ${esc(name)}</p><p><b>Email:</b> ${esc(email)}</p><p><b>Interest:</b> ${esc(interest)}</p><p><b>Destination:</b> ${esc(country||"Not provided")}</p><p><b>Message:</b><br>${esc(message).replace(/\n/g,"<br>")}</p>`;
     try {
       await sendMail(env, env.NOTIFICATION_EMAIL, `New Go Global enquiry — ${name}`, details, `New enquiry from ${name} ( ${email} )\nInterest: ${interest}\nDestination: ${country}\n\n${message}`);
-      await sendMail(env, email, "We received your enquiry | Go Global with Priyansh", `<p>Hi ${esc(name)},</p><p>Thank you for contacting Go Global with Priyansh. Your enquiry has been received. We will review it and get back to you.</p><p>Regards,<br>Go Global with Priyansh</p>`, "Thank you. Your enquiry has been received. We will review it and get back to you.");
+      await sendMail(env, email, "We received your enquiry | Go Global", `<p>Hi ${esc(name)},</p><p>Thank you for contacting Go Global. Your enquiry has been received. We will review it and get back to you.</p><p>Regards,<br>Go Global</p>`, "Thank you. Your enquiry has been received. We will review it and get back to you.");
     } catch (e) { return json({ok:true, notice:"Your enquiry was saved. Email notification is temporarily unavailable."},202); }
     return json({ok:true});
   }
@@ -85,8 +85,8 @@ async function api(request, env) {
       if (!body) return json({error:"Write a reply first."},400);
       const item = await env.DB.prepare("SELECT id,name,email FROM enquiries WHERE id=?").bind(replyMatch[1]).first();
       if (!item) return json({error:"Enquiry not found"},404);
-      const html = `<p>Hi ${esc(item.name)},</p><div>${esc(body).replace(/\n/g,"<br>")}</div><p>Regards,<br>Priyansh<br>Go Global with Priyansh</p>`;
-      try { await sendMail(env,item.email,"Re: Your enquiry | Go Global with Priyansh",html,body); }
+      const html = `<p>Hi ${esc(item.name)},</p><div>${esc(body).replace(/\n/g,"<br>")}</div><p>Regards,<br>Priyansh<br>Go Global</p>`;
+      try { await sendMail(env,item.email,"Re: Your enquiry | Go Global",html,body); }
       catch { return json({error:"Email could not be sent. Check the email provider configuration."},502); }
       await env.DB.prepare("INSERT INTO enquiry_messages (id,enquiry_id,direction,body) VALUES (?,?, 'outbound', ?)").bind(crypto.randomUUID(),item.id,body).run();
       await env.DB.prepare("UPDATE enquiries SET status='replied',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(item.id).run();
