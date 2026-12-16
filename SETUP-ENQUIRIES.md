@@ -1,4 +1,4 @@
-# Go Global with Priyansh — enquiry system setup
+# Go Global — enquiry system setup
 
 ## Already configured in this repository
 - Cloudflare Worker entry point: `src/worker.js`
