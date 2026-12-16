@@ -479,6 +479,19 @@
       .navlinks a:nth-child(even){background:#fff0dc;color:#98601e}
     }
 
+   
+    /* Animated globe and travelling professional */
+    .globe-scene{width:min(430px,100%);height:430px;position:relative;display:grid;place-items:center;isolation:isolate}
+    .globe-real{width:300px;height:300px;position:relative;border-radius:50%;filter:drop-shadow(0 25px 35px #071b3155);animation:earth-float 5s ease-in-out infinite}
+    .globe-map{width:100%;height:100%;display:block}.globe-shine{position:absolute;inset:3%;border-radius:50%;background:linear-gradient(125deg,#ffffff55,transparent 38%,transparent 72%,#061d3a55);pointer-events:none}
+    .traveller-orbit{position:absolute;width:350px;height:350px;left:50%;top:50%;margin:-175px 0 0 -175px;border:1px solid #f2d99b55;border-radius:50%;animation:traveller-revolve 12s linear infinite}
+    .traveller{position:absolute;width:82px;height:115px;left:50%;top:-47px;margin-left:-41px;filter:drop-shadow(0 8px 8px #0005);animation:traveller-bob .55s ease-in-out infinite alternate}
+    .leg-a,.leg-b{transform-box:fill-box;transform-origin:50% 0}.leg-a{animation:leg-walk .48s ease-in-out infinite alternate}.leg-b{animation:leg-walk .48s ease-in-out infinite alternate-reverse}
+    .globe-caption{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffdf9c;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:800}
+    @keyframes earth-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}@keyframes traveller-revolve{to{transform:rotate(360deg)}}@keyframes traveller-bob{to{transform:translateY(-3px) rotate(2deg)}}@keyframes leg-walk{to{transform:rotate(22deg)}}
+    @media(max-width:760px){.globe-scene{height:320px}.globe-real{width:235px;height:235px}.traveller-orbit{width:280px;height:280px;margin:-140px 0 0 -140px}.traveller{width:68px;height:96px;top:-40px;margin-left:-34px}.globe-caption{font-size:8px;bottom:0}}
+    @media(prefers-reduced-motion:reduce){.globe-real,.traveller-orbit,.traveller,.leg-a,.leg-b{animation:none!important}}
+
   </style>
 </head>
 <body>
@@ -504,7 +517,22 @@
           <div class="hero-stats"><div><strong>01</strong><span>Clear starting point</span></div><div><strong>02</strong><span>Practical learning</span></div><div><strong>03</strong><span>Next-step planning</span></div></div>
         </div>
         <div class="hero-art" aria-label="Illustration representing global opportunities">
-          <div class="globe"><div class="globe-ring"></div><div class="globe-core"><div><strong>G<span style="font-size:25px">P</span></strong><small>Think beyond borders</small></div></div></div>
+          <div class="globe-scene" role="img" aria-label="A suited traveller with a briefcase walks around a globe">
+            <div class="globe-real"><svg class="globe-map" viewBox="0 0 320 320" aria-hidden="true">
+              <defs><radialGradient id="earthFill" cx="32%" cy="25%"><stop stop-color="#91d8df"/><stop offset=".58" stop-color="#287e9b"/><stop offset="1" stop-color="#12345f"/></radialGradient><clipPath id="earthClip"><circle cx="160" cy="160" r="145"/></clipPath></defs>
+              <circle cx="160" cy="160" r="145" fill="url(#earthFill)"/>
+              <g clip-path="url(#earthClip)" fill="#82c9a1" stroke="#c4ebd2" stroke-width="1.5">
+                <path d="M35 82l22-23 28-8 18 12 5 18-15 13-3 20-18 11-8 25-20-5-9-22-15-9 7-21z M105 143l20 7 13 20-6 25-12 18-4 35-13 18-12-25 4-25-12-24 8-24z M167 57l26-14 30 7 15 18 29 3 19 18-12 20-29 4-8 17-21-4-13 17-22-8-11-20-22-9-9-23z M185 151l25-7 23 15 7 28-16 22-7 32-18 25-16-23-4-28-16-18 6-28z M255 228l20-8 24 12-5 21-22 9-18-13z"/>
+              </g><circle cx="160" cy="160" r="145" fill="none" stroke="#d8f1ed" stroke-width="2" opacity=".8"/>
+            </svg><span class="globe-shine"></span></div>
+            <div class="traveller-orbit" aria-hidden="true"><svg class="traveller" viewBox="0 0 90 125">
+              <ellipse cx="42" cy="118" rx="27" ry="5" fill="#071b31" opacity=".35"/><circle cx="39" cy="17" r="10" fill="#d6a27e"/><path d="M29 15q2-13 15-10 9 3 7 13l-5-5-15 2z" fill="#263247"/>
+              <path d="M27 31l24-1 10 39-31 4-9-24z" fill="#f4f0e8" stroke="#c8d1dc"/><path d="M35 31l8 8 8-9 4 36-16 5z" fill="#243b5b"/><path d="M40 39h5l-1 18h-5z" fill="#d3a65f"/>
+              <path d="M29 37l-10 26 7 5 13-21M52 37l12 23-6 6-13-18" fill="none" stroke="#d6a27e" stroke-width="7" stroke-linecap="round"/>
+              <path class="leg-a" d="M34 69l-7 25 9 17" fill="none" stroke="#243b5b" stroke-width="9" stroke-linecap="round"/><path class="leg-b" d="M49 69l8 24-7 17" fill="none" stroke="#243b5b" stroke-width="9" stroke-linecap="round"/>
+              <path d="M33 110l-3 5-10 2M50 110l3 5 10 2" fill="none" stroke="#e9edf2" stroke-width="6" stroke-linecap="round"/><path d="M65 63v30m-7-30h14v29H58z" fill="#bd8747" stroke="#f1d7a8" stroke-width="2"/><path d="M61 63q0-8 5-8t5 8" fill="none" stroke="#f1d7a8" stroke-width="2"/>
+            </svg></div><div class="globe-caption">A world of possibilities</div>
+          </div>
           <div class="float-card float-one">Explore globally<span>Education · Skills · Careers</span></div>
           <div class="float-card float-two">Built around you<span>One step at a time</span></div>
         </div>
