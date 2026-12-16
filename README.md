@@ -1,4 +1,4 @@
-# Go Global with Priyansh
+# Go Global
 
 A personal platform sharing practical guidance, resources and insights on international education, career opportunities and life abroad.
 
