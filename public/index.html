@@ -45,6 +45,12 @@
     .appointment-panel-head strong{font:800 18px Manrope;color:var(--navy)}
     .appointment-panel-head span{font-size:11px;color:var(--muted);margin-top:4px}
     .appointment-footnote{font-size:10px;text-align:center;padding:12px 5px 2px}
+
+    .upi-panel{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 240px;gap:28px;align-items:center}
+    .upi-copy h3{font-size:24px;margin:10px 0}.upi-copy p{font-size:13px;max-width:520px}.upi-steps{margin:16px 0 0;padding-left:19px;color:#687487;font-size:12px;line-height:1.9}
+    .upi-qr-wrap{background:#f8f6f0;border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}.upi-qr{display:block;width:100%;max-width:210px;margin:auto;image-rendering:pixelated}.upi-qr-wrap strong{display:block;margin-top:10px;font:800 11px Manrope;color:var(--navy);letter-spacing:.05em}.upi-disclaimer{font-size:10px!important;margin-top:14px;color:#8a6b3c!important}
+    @media(max-width:700px){.upi-panel{grid-template-columns:1fr;padding:20px}.upi-qr-wrap{max-width:260px;margin:auto;width:100%}}
+
     @media(max-width:600px){.appointment-panel{padding:12px}.appointment-panel-head{align-items:flex-start;flex-direction:column}.appointment-panel-head .btn{width:100%}.calendly-inline-widget{height:820px!important}}
     .contact{background:var(--navy);color:white}.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:55px}.contact .eyebrow{color:var(--gold2)}.contact h2{margin:14px 0 18px}.contact-copy p{color:#b8c2d0;font-size:14px}.contact-note{margin-top:30px;padding:17px;border:1px solid #ffffff25;border-radius:14px;color:#b8c2d0;font-size:11px}.contact-form{background:white;color:var(--ink);padding:28px;border-radius:20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:10px;font-weight:800;color:#596579}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#fbfaf7;padding:12px;outline:none;font-size:12px;color:var(--ink)}.field textarea{min-height:95px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}.form-help{font-size:10px;color:#8992a0;margin-top:12px}.form-message{display:none;margin-top:12px;background:#f4efe3;color:#69532f;padding:12px;border-radius:10px;font-size:11px}
     footer{background:#0b1528;color:#b5becc;padding:35px 0}.footer-main{display:flex;justify-content:space-between;gap:30px;align-items:flex-start}.footer-brand{color:white}.footer-main p{font-size:11px;color:#8996a9;max-width:350px;margin-top:12px}.footer-links{display:flex;flex-wrap:wrap;gap:18px;font-size:11px}.footer-links a:hover{color:var(--gold2)}.footer-bottom{border-top:1px solid #ffffff18;margin-top:27px;padding-top:18px;display:flex;justify-content:space-between;gap:15px;font-size:10px;color:#8290a4}.legal{max-width:700px}
@@ -349,6 +355,27 @@
         </div>
       </div>
     </section>
+
+    <section class="container" aria-label="UPI payment" style="padding-bottom:72px">
+      <div class="upi-panel">
+        <div class="upi-copy">
+          <span class="eyebrow">Secure your consultation</span>
+          <h3>Pay using UPI</h3>
+          <p>Customers in India can scan the PhonePe QR code to make a UPI payment for their consultation.</p>
+          <ol class="upi-steps">
+            <li>Open PhonePe or another UPI app.</li>
+            <li>Scan the QR code and enter the agreed consultation fee.</li>
+            <li>Complete the payment and keep your UPI transaction reference (UTR).</li>
+          </ol>
+          <p class="upi-disclaimer">Your appointment and payment are confirmed only after the payment is manually checked. QR payment availability depends on your bank and UPI app.</p>
+        </div>
+        <div class="upi-qr-wrap">
+          <img class="upi-qr" src="data:image/png;base64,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" alt="PhonePe UPI payment QR code">
+          <strong>SCAN TO PAY WITH UPI</strong>
+        </div>
+      </div>
+    </section>
+
     <section class="section contact" id="contact">
       <div class="container contact-grid">
         <div class="contact-copy"><span class="eyebrow">Take the first step</span><h2>Let's make your next move clearer.</h2><p>Tell us what you are exploring. Share a little about your goals and the area where you would like guidance.</p><div class="contact-note">Your enquiry is submitted securely and saved so it can be reviewed. You will receive an acknowledgement by email.</div></div>
