@@ -186,7 +186,11 @@ async function api(request, env) {
       const exists=await env.DB.prepare("SELECT id FROM crm_team_members WHERE email=? COLLATE NOCASE").bind(email).first();if(exists)return json({error:"A team member with this email already exists."},409);
       const id=crypto.randomUUID(),salt=randomToken(),hash=await passwordHash(password,salt);
       await env.DB.prepare("INSERT INTO crm_team_members(id,name,email,role,password_hash,password_salt,status) VALUES(?,?,?,?,?,?,'active')").bind(id,name,email,role,hash,salt).run();
-      await env.DB.prepare("INSERT INTO crm_audit_log(id,action,entity_type,entity_id,details_json) VALUES(?,'team_member_created','team_member',?,?)").bind(crypto.randomUUID(),id,JSON.stringify({email,role})).run();
+      try {
+        await env.DB.prepare("INSERT INTO crm_audit_log(id,action,entity_type,entity_id,details_json) VALUES(?,'team_member_created','team_member',?,?)").bind(crypto.randomUUID(),id,JSON.stringify({email,role})).run();
+      } catch (auditError) {
+        console.error("GO GLOBAL CRM team audit write failed", String(auditError?.message || auditError).slice(0,300));
+      }
       return json({ok:true,id},201);
     }
     const memberStatusMatch=url.pathname.match(/^\/api\/admin\/crm\/team\/([a-f0-9-]+)$/i);
@@ -338,7 +342,13 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
       try { const response = await api(request,env); if (response) return response; }
-      catch { return json({error:"Something went wrong. Please try again."},500); }
+      catch (error) {
+        const detail = String(error?.message || error || "Unknown API error").slice(0,300);
+        console.error("GO GLOBAL API request failed", {path:url.pathname, method:request.method, detail});
+        let founderRequest = false;
+        try { founderRequest = await verifyAdmin(request,env); } catch {}
+        return json({error:founderRequest ? "CRM backend error: " + detail : "Something went wrong. Please try again."},500);
+      }
     }
     return env.ASSETS.fetch(request);
   }
