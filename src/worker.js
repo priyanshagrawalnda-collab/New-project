@@ -171,6 +171,35 @@ async function api(request, env) {
     const actorRole=adminOk?"owner":teamMember.role;
     const can=(...roles)=>roles.includes(actorRole);
     // GO GLOBAL CRM APIs with role-aware access
+    if(url.pathname==="/api/admin/crm/team"&&request.method==="GET"){
+      if(!can("owner","admin"))return json({error:"You do not have permission to manage team members."},403);
+      const rows=await env.DB.prepare("SELECT id,name,email,role,status,created_at FROM crm_team_members ORDER BY created_at DESC").all();
+      return json({members:rows.results||[]});
+    }
+    if(url.pathname==="/api/admin/crm/team"&&request.method==="POST"){
+      if(!can("owner","admin"))return json({error:"You do not have permission to manage team members."},403);
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
+      const name=String(d.name||"").trim().slice(0,120),email=String(d.email||"").trim().toLowerCase(),password=String(d.password||""),role=String(d.role||"");
+      if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return json({error:"Enter a valid name and email."},400);
+      if(password.length<12||password.length>128)return json({error:"Temporary password must be 12–128 characters."},400);
+      if(!["counsellor","operations","finance","marketing","admin"].includes(role)||role==="admin"&&actorRole!=="owner")return json({error:"Invalid or unauthorized team role."},403);
+      const exists=await env.DB.prepare("SELECT id FROM crm_team_members WHERE email=? COLLATE NOCASE").bind(email).first();if(exists)return json({error:"A team member with this email already exists."},409);
+      const id=crypto.randomUUID(),salt=randomToken(),hash=await passwordHash(password,salt);
+      await env.DB.prepare("INSERT INTO crm_team_members(id,name,email,role,password_hash,password_salt,status) VALUES(?,?,?,?,?,?,'active')").bind(id,name,email,role,hash,salt).run();
+      await env.DB.prepare("INSERT INTO crm_audit_log(id,action,entity_type,entity_id,details_json) VALUES(?,'team_member_created','team_member',?,?)").bind(crypto.randomUUID(),id,JSON.stringify({email,role})).run();
+      return json({ok:true,id},201);
+    }
+    const memberStatusMatch=url.pathname.match(/^\/api\/admin\/crm\/team\/([a-f0-9-]+)$/i);
+    if(memberStatusMatch&&request.method==="PATCH"){
+      if(!can("owner","admin"))return json({error:"You do not have permission to manage team members."},403);
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
+      if(!["active","suspended"].includes(d.status))return json({error:"Invalid team status."},400);
+      const target=await env.DB.prepare("SELECT id,role FROM crm_team_members WHERE id=?").bind(memberStatusMatch[1]).first();if(!target)return json({error:"Team member not found."},404);
+      if(target.role==="owner"||target.role==="admin"&&actorRole!=="owner")return json({error:"Only the owner can change an admin account."},403);
+      await env.DB.prepare("UPDATE crm_team_members SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(d.status,target.id).run();
+      await env.DB.prepare("INSERT INTO crm_audit_log(id,action,entity_type,entity_id,details_json) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),"team_member_status_changed","team_member",target.id,JSON.stringify({status:d.status})).run();
+      return json({ok:true});
+    }
     if (url.pathname === "/api/admin/crm/overview" && request.method === "GET") {\n      if(!can("owner","admin","finance","operations"))return json({error:"You do not have permission to view the overview."},403);
       const [leads,tasks,partners,finance,stages] = await Promise.all([
         env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN stage NOT IN ('converted','lost') THEN 1 ELSE 0 END) AS active FROM crm_leads").first(),
