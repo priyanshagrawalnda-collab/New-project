@@ -18,6 +18,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install Wrangler
+        run: npm install --no-save wrangler@^4.148.0
+      - name: Validate Worker and static asset bundle
+        run: npx wrangler deploy --dry-run
       - name: Check Worker JavaScript syntax
         run: node --check --input-type=module < src/worker.js
       - name: Check CRM browser JavaScript syntax
