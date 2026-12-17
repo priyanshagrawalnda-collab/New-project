@@ -96,7 +96,7 @@ async function studentApi(request,env,url){
 
 
 async function makeCrmSession(env,user){const payload=b64urlBytes(new TextEncoder().encode(JSON.stringify({uid:user.id,email:user.email,role:user.role,exp:Math.floor(Date.now()/1000)+8*60*60})));return payload+"."+b64urlBytes(await hmac(payload,env.SESSION_SECRET))}
-async function verifyCrmSession(request,env){if(!env.SESSION_SECRET)return null;const m=(request.headers.get("Cookie")||"").match(/(?:^|;\\s*)gg_crm=([^;]+)/);if(!m)return null;try{const [p,s]=m[1].split("."),a=await hmac(p,env.SESSION_SECRET),b=fromB64url(s);if(a.length!==b.length)return null;let d=0;for(let i=0;i<a.length;i++)d|=a[i]^b[i];if(d)return null;const v=JSON.parse(new TextDecoder().decode(fromB64url(p)));if(v.exp<=Date.now()/1000)return null;const user=await env.DB.prepare("SELECT id,name,email,role,active FROM team_users WHERE id=?").bind(v.uid).first();return user&&user.active&&user.role===v.role?user:null}catch{return null}}
+async function verifyCrmSession(request,env){if(!env.SESSION_SECRET)return null;const m=(request.headers.get("Cookie")||"").match(/(?:^|;\s*)gg_crm=([^;]+)/);if(!m)return null;try{const [p,s]=m[1].split("."),a=await hmac(p,env.SESSION_SECRET),b=fromB64url(s);if(a.length!==b.length)return null;let d=0;for(let i=0;i<a.length;i++)d|=a[i]^b[i];if(d)return null;const v=JSON.parse(new TextDecoder().decode(fromB64url(p)));if(v.exp<=Date.now()/1000)return null;const user=await env.DB.prepare("SELECT id,name,email,role,active FROM team_users WHERE id=?").bind(v.uid).first();return user&&user.active&&user.role===v.role?user:null}catch{return null}}
 
 async function api(request, env) {
   const url = new URL(request.url);
@@ -200,7 +200,7 @@ async function api(request, env) {
       if(!canManage)return json({error:"You do not have permission."},403);
       let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
       const name=String(d.name||"").trim().slice(0,100),email=String(d.email||"").trim().toLowerCase(),password=String(d.password||""),role=String(d.role||"counsellor");
-      if(name.length<2||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||password.length<12||password.length>128||!["admin","counsellor"].includes(role))return json({error:"Enter a valid name, email, role and password (12–128 characters)."},400);
+      if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<12||password.length>128||!["admin","counsellor"].includes(role))return json({error:"Enter a valid name, email, role and password (12–128 characters)."},400);
       const exists=await env.DB.prepare("SELECT id FROM team_users WHERE email=?").bind(email).first();if(exists)return json({error:"A team account with this email already exists."},409);
       const id=crypto.randomUUID(),salt=randomToken(),hash=await passwordHash(password,salt);
       await env.DB.prepare("INSERT INTO team_users(id,name,email,password_hash,password_salt,role) VALUES(?,?,?,?,?,?)").bind(id,name,email,hash,salt,role).run();
@@ -220,7 +220,7 @@ async function api(request, env) {
       const visible=canManage?rows.results||[]:(rows.results||[]).filter(x=>x.assigned_to===user.id);
       return json({leads:visible});
     }
-    const leadAssign=url.pathname.match(/^\\/api\\/crm\\/leads\\/([a-f0-9-]+)\\/assign$/i);
+    const leadAssign=url.pathname.match(/^\/api\/crm\/leads\/([a-f0-9-]+)\/assign$/i);
     if(leadAssign&&request.method==="PATCH"){
       if(!canManage)return json({error:"Only an admin can assign leads."},403);
       let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
@@ -229,7 +229,7 @@ async function api(request, env) {
       await env.DB.prepare("UPDATE enquiries SET assigned_to=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(assigned,leadAssign[1]).run();
       await env.DB.prepare("INSERT INTO crm_activity(id,actor_id,lead_id,action,details) VALUES(?,?,?,'lead_assigned',?)").bind(crypto.randomUUID(),user.id,leadAssign[1],assigned||"Unassigned").run();return json({ok:true});
     }
-    const leadStage=url.pathname.match(/^\\/api\\/crm\\/leads\\/([a-f0-9-]+)\\/stage$/i);
+    const leadStage=url.pathname.match(/^\/api\/crm\/leads\/([a-f0-9-]+)\/stage$/i);
     if(leadStage&&request.method==="PATCH"){
       let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
       const stage=String(d.stage||"");if(!["new","contacted","counselling","shortlisting","application","offer","visa","won","lost"].includes(stage))return json({error:"Invalid pipeline stage."},400);
@@ -238,7 +238,7 @@ async function api(request, env) {
       await env.DB.prepare("UPDATE enquiries SET crm_stage=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(stage,leadStage[1]).run();
       await env.DB.prepare("INSERT INTO crm_activity(id,actor_id,lead_id,action,details) VALUES(?,?,?,'stage_changed',?)").bind(crypto.randomUUID(),user.id,leadStage[1],stage).run();return json({ok:true});
     }
-    const leadNotes=url.pathname.match(/^\\/api\\/crm\\/leads\\/([a-f0-9-]+)\\/notes$/i);
+    const leadNotes=url.pathname.match(/^\/api\/crm\/leads\/([a-f0-9-]+)\/notes$/i);
     if(leadNotes&&request.method==="GET"){
       const lead=await env.DB.prepare("SELECT assigned_to FROM enquiries WHERE id=?").bind(leadNotes[1]).first();if(!lead||(!canManage&&lead.assigned_to!==user.id))return json({error:"Lead not found."},404);
       const rows=await env.DB.prepare("SELECT n.id,n.body,n.created_at,t.name author FROM crm_notes n LEFT JOIN team_users t ON t.id=n.author_id WHERE n.lead_id=? ORDER BY n.created_at DESC").bind(leadNotes[1]).all();return json({notes:rows.results||[]});
@@ -261,7 +261,7 @@ async function api(request, env) {
       if(assignee&&!await env.DB.prepare("SELECT id FROM team_users WHERE id=? AND active=1").bind(assignee).first())return json({error:"Assignee not found."},404);
       const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO crm_tasks(id,title,description,lead_id,assigned_to,created_by,due_at,priority) VALUES(?,?,?,?,?,?,?,?)").bind(id,title,description,d.lead_id||null,assignee,user.id,due,priority).run();return json({ok:true,id},201);
     }
-    const taskUpdate=url.pathname.match(/^\\/api\\/crm\\/tasks\\/([a-f0-9-]+)$/i);
+    const taskUpdate=url.pathname.match(/^\/api\/crm\/tasks\/([a-f0-9-]+)$/i);
     if(taskUpdate&&request.method==="PATCH"){
       let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
       const task=await env.DB.prepare("SELECT assigned_to FROM crm_tasks WHERE id=?").bind(taskUpdate[1]).first();if(!task||(!canManage&&task.assigned_to!==user.id))return json({error:"Task not found."},404);
