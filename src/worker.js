@@ -209,7 +209,7 @@ async function api(request, env) {
         env.DB.prepare("SELECT currency, SUM(CASE WHEN entry_type IN ('student_fee','university_commission') AND status='paid' THEN amount_minor ELSE 0 END) AS paid_income, SUM(CASE WHEN entry_type='operating_cost' AND status='paid' THEN amount_minor ELSE 0 END) AS paid_costs, SUM(CASE WHEN status IN ('forecast','due','overdue') AND entry_type IN ('student_fee','university_commission') THEN amount_minor ELSE 0 END) AS pipeline_income FROM crm_finance_entries GROUP BY currency").all(),
         env.DB.prepare("SELECT stage, COUNT(*) AS count FROM crm_leads GROUP BY stage").all()
       ]);
-      return json({leads:leads||{total:0,active:0},tasks:tasks||{open:0},partners:partners||{total:0},finance:finance.results||[],stages:stages.results||[]});
+      return json({leads:leads||{total:0,active:0},tasks:tasks||{open:0},partners:partners||{total:0},finance:can("owner","admin","finance")?(finance.results||[]):[],stages:stages.results||[]});
     }
     if (url.pathname === "/api/admin/crm/leads" && request.method === "GET") {
       if(!can("owner","admin","counsellor","operations","marketing"))return json({error:"You do not have permission to view leads."},403);
