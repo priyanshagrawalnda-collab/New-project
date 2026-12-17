@@ -167,8 +167,14 @@ async function api(request, env) {
       const existing=await env.DB.prepare("SELECT id,stage FROM crm_leads WHERE id=?").bind(crmLeadMatch[1]).first();
       if(!existing)return json({error:"Lead not found."},404);
       const stage=d.stage??existing.stage;
-      await env.DB.prepare("UPDATE crm_leads SET stage=?,assigned_to=?,next_follow_up=?,notes=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
-        .bind(stage,d.assigned_to===undefined?null:(String(d.assigned_to||"")||null),String(d.next_follow_up??"").slice(0,30),String(d.notes??"").slice(0,3000),crmLeadMatch[1]).run();
+      const sets=[],values=[];
+      if(d.stage!==undefined){sets.push("stage=?");values.push(stage)}
+      if(d.assigned_to!==undefined){sets.push("assigned_to=?");values.push(String(d.assigned_to||"")||null)}
+      if(d.next_follow_up!==undefined){sets.push("next_follow_up=?");values.push(String(d.next_follow_up||"").slice(0,30))}
+      if(d.notes!==undefined){sets.push("notes=?");values.push(String(d.notes||"").slice(0,3000))}
+      if(!sets.length)return json({error:"No lead changes supplied."},400);
+      sets.push("updated_at=CURRENT_TIMESTAMP");
+      await env.DB.prepare("UPDATE crm_leads SET "+sets.join(", ")+" WHERE id=?").bind(...values,crmLeadMatch[1]).run();
       if(stage!==existing.stage)await env.DB.prepare("INSERT INTO crm_activities(id,lead_id,type,body) VALUES(?,?,'stage_change',?)").bind(crypto.randomUUID(),crmLeadMatch[1],"Stage changed to "+stage).run();
       return json({ok:true});
     }
