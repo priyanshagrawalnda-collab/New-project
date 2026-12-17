@@ -33,7 +33,7 @@
    - `/admin*`
    - `/api/admin/*`
    
-   Use one application covering the hostname and these protected paths, or two applications if your dashboard requires separate path entries. Add an **Allow** policy for your exact `ADMIN_EMAIL` only. Do not protect `/api/enquiries`; the public contact form must remain accessible.
+   Use an Allow policy that includes the founder and every authorized staff email if you protect `/api/admin/*`; an allow-only-founder policy will block CRM staff accounts. Do not protect `/api/enquiries`; the public contact form must remain accessible.
 
 4. In Resend, verify the sending domain/address used for `EMAIL_FROM`. The notification recipient can remain `priyanshagrawa003@gmail.com`.
 
