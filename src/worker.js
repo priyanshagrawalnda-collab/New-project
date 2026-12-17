@@ -159,7 +159,7 @@ async function api(request, env) {
       await env.DB.prepare("INSERT INTO crm_activities(id,lead_id,type,body) VALUES(?,?,'system','Lead created')").bind(crypto.randomUUID(),id).run();
       return json({ok:true,id},201);
     }
-    const crmLeadMatch=url.pathname.match(/^\\/api\\/admin\\/crm\\/leads\\/([a-f0-9-]+)$/i);
+    const crmLeadMatch=url.pathname.match(/^\/api\/admin\/crm\/leads\/([a-f0-9-]+)$/i);
     if(crmLeadMatch&&request.method==="PATCH"){
       let d;try{d=await request.json()}catch{return json({error:"Invalid request"},400)}
       const allowed={stage:["new","contacted","qualified","consultation","application","offer","converted","lost"]};
@@ -183,7 +183,7 @@ async function api(request, env) {
       await env.DB.prepare("INSERT INTO crm_tasks(id,title,description,lead_id,due_at,priority) VALUES(?,?,?,?,?,?)").bind(id,title,String(d.description||"").slice(0,2000),String(d.lead_id||"")||null,String(d.due_at||"").slice(0,30),priority).run();
       return json({ok:true,id},201);
     }
-    const crmTaskMatch=url.pathname.match(/^\\/api\\/admin\\/crm\\/tasks\\/([a-f0-9-]+)$/i);
+    const crmTaskMatch=url.pathname.match(/^\/api\/admin\/crm\/tasks\/([a-f0-9-]+)$/i);
     if(crmTaskMatch&&request.method==="PATCH"){
       let d;try{d=await request.json()}catch{return json({error:"Invalid request"},400)}
       if(!["open","in_progress","done","cancelled"].includes(d.status))return json({error:"Invalid task status."},400);
