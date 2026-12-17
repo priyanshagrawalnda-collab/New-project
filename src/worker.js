@@ -151,7 +151,7 @@ async function api(request, env) {
     if (url.pathname === "/api/admin/crm/leads" && request.method === "POST") {
       let d; try { d=await request.json(); } catch { return json({error:"Invalid request"},400); }
       const name=String(d.name||"").trim().slice(0,120), email=String(d.email||"").trim().toLowerCase().slice(0,254);
-      if(!name||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({error:"A valid name and email are required."},400);
+      if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({error:"A valid name and email are required."},400);
       const id=crypto.randomUUID(), stage=["new","contacted","qualified","consultation","application","offer","converted","lost"].includes(d.stage)?d.stage:"new";
       const value=Math.max(0,Math.min(100000000000,Math.round(Number(d.estimated_value_minor)||0)));
       await env.DB.prepare("INSERT INTO crm_leads(id,name,email,phone,source,service,target_country,stage,estimated_value_minor,currency,next_follow_up,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
