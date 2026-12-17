@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "GO GLOBAL",
+    "slug": "go-global",
+    "scheme": "goglobal",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.goglobal.consultancy"
+    },
+    "android": {
+      "package": "com.goglobal.consultancy",
+      "adaptiveIcon": {
+        "backgroundColor": "#142b55"
+      }
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
