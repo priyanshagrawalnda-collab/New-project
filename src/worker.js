@@ -355,14 +355,14 @@ async function api(request, env) {
   return null;
 }
 const SIDE_MENU_STYLE = `<style id="gg-side-menu-style">
-.gg-menu-trigger{display:inline-grid!important;place-items:center;width:42px;height:42px;border:1px solid #e5ddcd!important;border-radius:13px;background:#fff!important;color:#172338!important;font-size:25px!important;line-height:1;cursor:pointer}
+.gg-menu-trigger{display:inline-grid!important;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid #dce3ee!important;border-radius:13px;background:linear-gradient(180deg,#fff 0%,#f7f9fc 100%)!important;color:#172b4d!important;box-shadow:0 5px 16px rgba(20,43,77,.09);text-decoration:none!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;line-height:1}.gg-menu-trigger:hover{transform:translateY(-1px);border-color:#c5a66a!important;box-shadow:0 8px 20px rgba(20,43,77,.14)}.gg-menu-dots{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:8px;height:20px}.gg-menu-dots i{display:block;width:4px;height:4px;border-radius:50%;background:#19345d}
 header .nav-actions>a.gg-menu-trigger{display:inline-grid!important;visibility:visible!important;opacity:1!important}
 .gg-menu-overlay{position:fixed;inset:0;background:rgba(9,18,33,.48);z-index:90;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s}
 .gg-side-drawer{position:fixed;z-index:91;right:0;top:0;height:100vh;height:100dvh;width:min(390px,88vw);background:#fbfaf6;box-shadow:-24px 0 70px rgba(9,18,33,.2);transform:translateX(105%);transition:transform .28s ease;padding:26px;display:flex;flex-direction:column;overflow:auto;visibility:hidden}
 .gg-side-drawer:target{transform:translateX(0);visibility:visible}
 .gg-side-drawer:target+.gg-menu-overlay{opacity:1;visibility:visible;pointer-events:auto}
 .gg-drawer-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:22px;border-bottom:1px solid #e9e5db}
-.gg-drawer-brand{font:800 13px Manrope,sans-serif;letter-spacing:.14em;color:#101d35}
+.gg-drawer-brand{font:800 15px Manrope,sans-serif;letter-spacing:.035em;color:#101d35}
 .gg-drawer-brand small{display:block;font:700 9px "DM Sans",sans-serif;letter-spacing:.2em;color:#9b7945;margin-top:5px}
 .gg-drawer-close{border:1px solid #e9e5db;background:white;border-radius:10px;width:38px;height:38px;font-size:21px;cursor:pointer;color:#172338;display:grid;place-items:center}
 .gg-drawer-label{font-size:9px;font-weight:800;letter-spacing:.2em;color:#9b7945;margin:26px 0 10px}
@@ -376,7 +376,7 @@ header .nav-actions>a.gg-menu-trigger{display:inline-grid!important;visibility:v
 @media(min-width:761px){header .nav-actions{display:flex!important;align-items:center!important}}
 </style>`;
 const SIDE_MENU_HTML = `<aside class="gg-side-drawer" id="ggSideDrawer" aria-label="Company menu">
-<div class="gg-drawer-top"><div class="gg-drawer-brand">GOGLOBAL<small>COMPANY & TEAM</small></div><a class="gg-drawer-close" href="#" aria-label="Close menu">×</a></div>
+<div class="gg-drawer-top"><div class="gg-drawer-brand">Go Global<small>COMPANY & TEAM</small></div><a class="gg-drawer-close" href="#" aria-label="Close menu">×</a></div>
 <div class="gg-drawer-label">EXPLORE</div><nav class="gg-drawer-links">
 <a href="#home">Overview <span>↗</span></a>
 <a href="#team">Our Team <span>↗</span></a>
@@ -398,7 +398,7 @@ export default {
     const url = new URL(request.url);
     if (url.hostname === "goglobalwithpriyansh.com") return Response.redirect("https://www.goglobalwithpriyansh.com" + url.pathname + url.search, 301);
     if ((url.pathname === "/crm" || url.pathname === "/crm/" || url.pathname === "/crm/index.html") && request.method === "GET") return new Response(CRM_HTML,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-cache"}});
-    if ((url.pathname === "/" || url.pathname === "/index.html") && request.method === "GET") { const response=await env.ASSETS.fetch(request); if ((response.headers.get("content-type")||"").includes("text/html")) return new HTMLRewriter().on("head",{element(element){element.append(HOME_NAV_FIX+SIDE_MENU_STYLE,{html:true});}}).on("footer",{element(element){element.before(PUBLIC_MENU_SECTIONS,{html:true});}}).on("body",{element(element){element.append(SIDE_MENU_HTML,{html:true});}}).on("header .nav > .brand",{element(element){element.setInnerContent('<span class="brand-mark">G</span><span>GOGLOBAL</span>',{html:true});element.setAttribute("aria-label","GOGLOBAL home");}}).on("nav#navlinks",{element(element){element.setInnerContent('<a href="#study">Study Abroad</a><a href="#appointments">Booking</a><a href="/student.html">Student Login</a><a href="#resources">Resources</a><a href="#academy">Academy</a>',{html:true});}}).on(".nav-actions",{element(element){element.setInnerContent('<button id="menuBtn" type="button" aria-hidden="true" tabindex="-1" style="display:none!important"></button><a class="menu-btn gg-menu-trigger" href="#ggSideDrawer" aria-label="Open company menu">⋮</a>',{html:true});}}).transform(response); return response; }
+    if ((url.pathname === "/" || url.pathname === "/index.html") && request.method === "GET") { const response=await env.ASSETS.fetch(request); if ((response.headers.get("content-type")||"").includes("text/html")) return new HTMLRewriter().on("head",{element(element){element.append(HOME_NAV_FIX+SIDE_MENU_STYLE,{html:true});}}).on("footer",{element(element){element.before(PUBLIC_MENU_SECTIONS,{html:true});}}).on("body",{element(element){element.append(SIDE_MENU_HTML,{html:true});}}).on("header .nav > .brand",{element(element){element.setInnerContent('<span class="brand-mark">G</span><span>Go Global</span>',{html:true});element.setAttribute("aria-label","Go Global home");}}).on("nav#navlinks",{element(element){element.setInnerContent('<a href="#study">Study Abroad</a><a href="#appointments">Booking</a><a href="/student.html">Student Login</a><a href="#resources">Resources</a><a href="#academy">Academy</a>',{html:true});}}).on(".nav-actions",{element(element){element.setInnerContent('<button id="menuBtn" type="button" aria-hidden="true" tabindex="-1" style="display:none!important"></button><a class="menu-btn gg-menu-trigger" href="#ggSideDrawer" aria-label="Open company menu"><span class="gg-menu-dots" aria-hidden="true"><i></i><i></i><i></i></span></a>',{html:true});}}).transform(response); return response; }
     if (url.pathname.startsWith("/api/")) {
       try { const response = await api(request,env); if (response) return response; }
       catch (error) {
