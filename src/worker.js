@@ -356,14 +356,14 @@ async function api(request, env) {
 }
 const SIDE_MENU_STYLE = `<style id="gg-side-menu-style">
 .gg-menu-trigger{display:inline-grid!important;place-items:center;width:42px;height:42px;border:1px solid #e5ddcd!important;border-radius:13px;background:#fff!important;color:#172338!important;font-size:25px!important;line-height:1;cursor:pointer}
-.gg-menu-overlay{position:fixed;inset:0;background:rgba(9,18,33,.48);z-index:90;opacity:0;visibility:hidden;transition:.25s}
-.gg-menu-overlay.open{opacity:1;visibility:visible}
-.gg-side-drawer{position:fixed;z-index:91;right:0;top:0;height:100dvh;width:min(390px,88vw);background:#fbfaf6;box-shadow:-24px 0 70px rgba(9,18,33,.2);transform:translateX(105%);transition:transform .28s ease;padding:26px;display:flex;flex-direction:column;overflow:auto}
-.gg-side-drawer.open{transform:translateX(0)}
+.gg-menu-overlay{position:fixed;inset:0;background:rgba(9,18,33,.48);z-index:90;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s}
+.gg-side-drawer{position:fixed;z-index:91;right:0;top:0;height:100vh;height:100dvh;width:min(390px,88vw);background:#fbfaf6;box-shadow:-24px 0 70px rgba(9,18,33,.2);transform:translateX(105%);transition:transform .28s ease;padding:26px;display:flex;flex-direction:column;overflow:auto;visibility:hidden}
+.gg-side-drawer:target{transform:translateX(0);visibility:visible}
+.gg-side-drawer:target+.gg-menu-overlay{opacity:1;visibility:visible;pointer-events:auto}
 .gg-drawer-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:22px;border-bottom:1px solid #e9e5db}
 .gg-drawer-brand{font:800 13px Manrope,sans-serif;letter-spacing:.14em;color:#101d35}
 .gg-drawer-brand small{display:block;font:700 9px "DM Sans",sans-serif;letter-spacing:.2em;color:#9b7945;margin-top:5px}
-.gg-drawer-close{border:1px solid #e9e5db;background:white;border-radius:10px;width:38px;height:38px;font-size:21px;cursor:pointer;color:#172338}
+.gg-drawer-close{border:1px solid #e9e5db;background:white;border-radius:10px;width:38px;height:38px;font-size:21px;cursor:pointer;color:#172338;display:grid;place-items:center}
 .gg-drawer-label{font-size:9px;font-weight:800;letter-spacing:.2em;color:#9b7945;margin:26px 0 10px}
 .gg-drawer-links{display:grid;gap:7px}
 .gg-drawer-links a{display:flex;align-items:center;justify-content:space-between;padding:14px 13px;border:1px solid transparent;border-radius:12px;color:#26364c;font-size:13px;font-weight:700;transition:.18s}
@@ -372,12 +372,10 @@ const SIDE_MENU_STYLE = `<style id="gg-side-menu-style">
 .gg-drawer-note{margin-top:auto;padding:18px;background:#101d35;border-radius:15px;color:#fff}
 .gg-drawer-note strong{font:700 15px Manrope;display:block;margin-bottom:6px}
 .gg-drawer-note p{font-size:11px;color:#c2ccda;line-height:1.7}
-body.gg-menu-open{overflow:hidden}
 @media(min-width:761px){header .nav-actions{display:flex!important;align-items:center!important}}
 </style>`;
-const SIDE_MENU_HTML = `<div class="gg-menu-overlay" id="ggMenuOverlay"></div>
-<aside class="gg-side-drawer" id="ggSideDrawer" aria-label="Company menu" aria-hidden="true">
-<div class="gg-drawer-top"><div class="gg-drawer-brand">GOGLOBAL<small>COMPANY & TEAM</small></div><button class="gg-drawer-close" id="ggDrawerClose" aria-label="Close menu">×</button></div>
+const SIDE_MENU_HTML = `<aside class="gg-side-drawer" id="ggSideDrawer" aria-label="Company menu">
+<div class="gg-drawer-top"><div class="gg-drawer-brand">GOGLOBAL<small>COMPANY & TEAM</small></div><a class="gg-drawer-close" href="#" aria-label="Close menu">×</a></div>
 <div class="gg-drawer-label">EXPLORE</div><nav class="gg-drawer-links">
 <a href="#home">Overview <span>↗</span></a>
 <a href="#team">Our Team <span>↗</span></a>
@@ -389,14 +387,7 @@ const SIDE_MENU_HTML = `<div class="gg-menu-overlay" id="ggMenuOverlay"></div>
 <a href="/crm/">CRM Login <span>↗</span></a>
 </nav>
 <div class="gg-drawer-note"><strong>Build your next chapter.</strong><p>Explore the company, meet the people behind the work, or sign in to your private workspace.</p></div>
-</aside>
-<script id="gg-side-menu-script">
-(()=>{const trigger=document.getElementById("menuBtn"),drawer=document.getElementById("ggSideDrawer"),overlay=document.getElementById("ggMenuOverlay"),close=document.getElementById("ggDrawerClose");if(!trigger||!drawer||!overlay||!close)return;
-trigger.classList.add("gg-menu-trigger");trigger.innerHTML="⋮";trigger.setAttribute("aria-label","Open company menu");trigger.setAttribute("aria-expanded","false");
-const setOpen=open=>{drawer.classList.toggle("open",open);overlay.classList.toggle("open",open);document.body.classList.toggle("gg-menu-open",open);drawer.setAttribute("aria-hidden",String(!open));trigger.setAttribute("aria-expanded",String(open));};
-trigger.addEventListener("click",e=>{e.preventDefault();setOpen(true)});close.addEventListener("click",()=>setOpen(false));overlay.addEventListener("click",()=>setOpen(false));drawer.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setOpen(false)));document.addEventListener("keydown",e=>{if(e.key==="Escape")setOpen(false)});
-})();
-</script>`;
+</aside><a class="gg-menu-overlay" href="#" aria-label="Close company menu"></a>`;
 const PUBLIC_MENU_SECTIONS = `<section class="section" id="team"><div class="container"><div class="section-head"><span class="eyebrow">The people behind GO GLOBAL</span><h2>Our Team</h2><p>Meet the people who help turn ambitious plans into clear next steps. Team profiles will be published here as the team grows.</p></div><div class="cards"><article class="card"><span class="card-tag">Founder</span><h3>Leadership & direction</h3><p>Learn more about the founder and the vision behind GO GLOBAL.</p><a class="text-link" href="#founder">Meet the founder →</a></article><article class="card"><span class="card-tag">Growing team</span><h3>People who make it happen</h3><p>Team introductions and areas of responsibility will appear here.</p></article><article class="card"><span class="card-tag">Work with us</span><h3>Build something meaningful</h3><p>Explore opportunities to contribute to a growing global education business.</p><a class="text-link" href="#careers">View careers →</a></article></div></div></section>
 <section class="section resources" id="testimonials"><div class="container"><div class="section-head"><span class="eyebrow">Stories & experiences</span><h2>Testimonials</h2><p>Real experiences matter. Verified student feedback and success stories will be shared here with permission.</p></div><div class="card"><span class="card-tag">Student stories</span><h3>Every journey deserves to be heard.</h3><p>Student testimonials will be added as clients complete their journeys with GO GLOBAL.</p></div></div></section>`;
 
@@ -405,7 +396,7 @@ export default {
     const url = new URL(request.url);
     if (url.hostname === "goglobalwithpriyansh.com") return Response.redirect("https://www.goglobalwithpriyansh.com" + url.pathname + url.search, 301);
     if ((url.pathname === "/crm" || url.pathname === "/crm/" || url.pathname === "/crm/index.html") && request.method === "GET") return new Response(CRM_HTML,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-cache"}});
-    if ((url.pathname === "/" || url.pathname === "/index.html") && request.method === "GET") { const response=await env.ASSETS.fetch(request); if ((response.headers.get("content-type")||"").includes("text/html")) return new HTMLRewriter().on("head",{element(element){element.append(HOME_NAV_FIX+SIDE_MENU_STYLE,{html:true});}}).on("footer",{element(element){element.before(PUBLIC_MENU_SECTIONS,{html:true});}}).on("body",{element(element){element.append(SIDE_MENU_HTML,{html:true});}}).on("header .nav > .brand",{element(element){element.setInnerContent('<span class="brand-mark">G</span><span>GOGLOBAL</span>',{html:true});element.setAttribute("aria-label","GOGLOBAL home");}}).on("nav#navlinks",{element(element){element.setInnerContent('<a href="#study">Study Abroad</a><a href="#appointments">Booking</a><a href="/admin/">Admin Login</a><a href="#resources">Resources</a><a href="#academy">Academy</a>',{html:true});}}).on(".nav-actions",{element(element){element.setInnerContent('<button class="menu-btn gg-menu-trigger" id="menuBtn" aria-label="Open company menu" aria-expanded="false">⋮</button>',{html:true});}}).transform(response); return response; }
+    if ((url.pathname === "/" || url.pathname === "/index.html") && request.method === "GET") { const response=await env.ASSETS.fetch(request); if ((response.headers.get("content-type")||"").includes("text/html")) return new HTMLRewriter().on("head",{element(element){element.append(HOME_NAV_FIX+SIDE_MENU_STYLE,{html:true});}}).on("footer",{element(element){element.before(PUBLIC_MENU_SECTIONS,{html:true});}}).on("body",{element(element){element.append(SIDE_MENU_HTML,{html:true});}}).on("header .nav > .brand",{element(element){element.setInnerContent('<span class="brand-mark">G</span><span>GOGLOBAL</span>',{html:true});element.setAttribute("aria-label","GOGLOBAL home");}}).on("nav#navlinks",{element(element){element.setInnerContent('<a href="#study">Study Abroad</a><a href="#appointments">Booking</a><a href="/admin/">Admin Login</a><a href="#resources">Resources</a><a href="#academy">Academy</a>',{html:true});}}).on(".nav-actions",{element(element){element.setInnerContent('<a class="menu-btn gg-menu-trigger" id="menuBtn" href="#ggSideDrawer" aria-label="Open company menu">⋮</a>',{html:true});}}).transform(response); return response; }
     if (url.pathname.startsWith("/api/")) {
       try { const response = await api(request,env); if (response) return response; }
       catch (error) {
