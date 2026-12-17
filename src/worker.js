@@ -229,7 +229,8 @@ async function api(request, env) {
       return json({ok:true,id},201);
     }
     const crmLeadMatch=url.pathname.match(/^\/api\/admin\/crm\/leads\/([a-f0-9-]+)$/i);
-    if(crmLeadMatch&&request.method==="PATCH"){\n      if(!can("owner","admin","counsellor","operations"))return json({error:"You do not have permission to update leads."},403);
+    if(crmLeadMatch&&request.method==="PATCH"){
+      if(!can("owner","admin","counsellor","operations"))return json({error:"You do not have permission to update leads."},403);
       let d;try{d=await request.json()}catch{return json({error:"Invalid request"},400)}
       const allowed={stage:["new","contacted","qualified","consultation","application","offer","converted","lost"]};
       if(d.stage!==undefined&&!allowed.stage.includes(d.stage))return json({error:"Invalid lead stage."},400);
@@ -247,11 +248,13 @@ async function api(request, env) {
       if(stage!==existing.stage)await env.DB.prepare("INSERT INTO crm_activities(id,lead_id,type,body) VALUES(?,?,'stage_change',?)").bind(crypto.randomUUID(),crmLeadMatch[1],"Stage changed to "+stage).run();
       return json({ok:true});
     }
-    if(url.pathname==="/api/admin/crm/tasks"&&request.method==="GET"){\n      if(!can("owner","admin","counsellor","operations"))return json({error:"You do not have permission to view tasks."},403);
+    if(url.pathname==="/api/admin/crm/tasks"&&request.method==="GET"){
+      if(!can("owner","admin","counsellor","operations"))return json({error:"You do not have permission to view tasks."},403);
       const rows=await env.DB.prepare("SELECT * FROM crm_tasks ORDER BY CASE status WHEN 'open' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, due_at LIMIT 500").all();
       return json({tasks:rows.results||[]});
     }
-    if(url.pathname==="/api/admin/crm/tasks"&&request.method==="POST"){\n      if(!can("owner","admin","counsellor","operations"))return json({error:"You do not have permission to create tasks."},403);
+    if(url.pathname==="/api/admin/crm/tasks"&&request.method==="POST"){
+      if(!can("owner","admin","counsellor","operations"))return json({error:"You do not have permission to create tasks."},403);
       let d;try{d=await request.json()}catch{return json({error:"Invalid request"},400)}
       const title=String(d.title||"").trim().slice(0,180);if(!title)return json({error:"Task title is required."},400);
       const priority=["low","normal","high","urgent"].includes(d.priority)?d.priority:"normal",id=crypto.randomUUID();
@@ -259,16 +262,19 @@ async function api(request, env) {
       return json({ok:true,id},201);
     }
     const crmTaskMatch=url.pathname.match(/^\/api\/admin\/crm\/tasks\/([a-f0-9-]+)$/i);
-    if(crmTaskMatch&&request.method==="PATCH"){\n      if(!can("owner","admin","counsellor","operations"))return json({error:"You do not have permission to update tasks."},403);
+    if(crmTaskMatch&&request.method==="PATCH"){
+      if(!can("owner","admin","counsellor","operations"))return json({error:"You do not have permission to update tasks."},403);
       let d;try{d=await request.json()}catch{return json({error:"Invalid request"},400)}
       if(!["open","in_progress","done","cancelled"].includes(d.status))return json({error:"Invalid task status."},400);
       await env.DB.prepare("UPDATE crm_tasks SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(d.status,crmTaskMatch[1]).run();
       return json({ok:true});
     }
-    if(url.pathname==="/api/admin/crm/partners"&&request.method==="GET"){\n      if(!can("owner","admin","operations","finance"))return json({error:"You do not have permission to view partners."},403);
+    if(url.pathname==="/api/admin/crm/partners"&&request.method==="GET"){
+      if(!can("owner","admin","operations","finance"))return json({error:"You do not have permission to view partners."},403);
       const rows=await env.DB.prepare("SELECT * FROM crm_university_partners ORDER BY name").all();return json({partners:rows.results||[]});
     }
-    if(url.pathname==="/api/admin/crm/partners"&&request.method==="POST"){\n      if(!can("owner","admin","operations"))return json({error:"You do not have permission to manage partners."},403);
+    if(url.pathname==="/api/admin/crm/partners"&&request.method==="POST"){
+      if(!can("owner","admin","operations"))return json({error:"You do not have permission to manage partners."},403);
       let d;try{d=await request.json()}catch{return json({error:"Invalid request"},400)}
       const name=String(d.name||"").trim().slice(0,180);if(!name)return json({error:"University name is required."},400);
       const rate=Math.max(0,Math.min(10000,Math.round(Number(d.commission_rate_basis_points)||0))),id=crypto.randomUUID();
@@ -276,11 +282,13 @@ async function api(request, env) {
         .bind(id,name,String(d.country||"").slice(0,100),String(d.website||"").slice(0,250),String(d.contact_name||"").slice(0,120),String(d.contact_email||"").slice(0,254),rate,["prospect","active","paused","inactive"].includes(d.status)?d.status:"prospect",String(d.notes||"").slice(0,2000)).run();
       return json({ok:true,id},201);
     }
-    if(url.pathname==="/api/admin/crm/finance"&&request.method==="GET"){\n      if(!can("owner","admin","finance"))return json({error:"You do not have permission to view finance."},403);
+    if(url.pathname==="/api/admin/crm/finance"&&request.method==="GET"){
+      if(!can("owner","admin","finance"))return json({error:"You do not have permission to view finance."},403);
       const rows=await env.DB.prepare("SELECT f.*,l.name AS lead_name,p.name AS partner_name FROM crm_finance_entries f LEFT JOIN crm_leads l ON l.id=f.lead_id LEFT JOIN crm_university_partners p ON p.id=f.partner_id ORDER BY f.created_at DESC LIMIT 500").all();
       return json({entries:rows.results||[]});
     }
-    if(url.pathname==="/api/admin/crm/finance"&&request.method==="POST"){\n      if(!can("owner","admin","finance"))return json({error:"You do not have permission to manage finance."},403);
+    if(url.pathname==="/api/admin/crm/finance"&&request.method==="POST"){
+      if(!can("owner","admin","finance"))return json({error:"You do not have permission to manage finance."},403);
       let d;try{d=await request.json()}catch{return json({error:"Invalid request"},400)}
       if(!["student_fee","university_commission","refund","operating_cost"].includes(d.entry_type))return json({error:"Invalid finance category."},400);
       const amount=Math.round(Number(d.amount_minor));if(!Number.isSafeInteger(amount)||amount<=0)return json({error:"Enter an amount greater than zero."},400);
