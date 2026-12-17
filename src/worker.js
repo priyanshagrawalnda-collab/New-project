@@ -94,6 +94,10 @@ async function studentApi(request,env,url){
  return json({error:"Not found."},404);
 }
 
+
+async function makeCrmSession(env,user){const payload=b64urlBytes(new TextEncoder().encode(JSON.stringify({uid:user.id,email:user.email,role:user.role,exp:Math.floor(Date.now()/1000)+8*60*60})));return payload+"."+b64urlBytes(await hmac(payload,env.SESSION_SECRET))}
+async function verifyCrmSession(request,env){if(!env.SESSION_SECRET)return null;const m=(request.headers.get("Cookie")||"").match(/(?:^|;\\s*)gg_crm=([^;]+)/);if(!m)return null;try{const [p,s]=m[1].split("."),a=await hmac(p,env.SESSION_SECRET),b=fromB64url(s);if(a.length!==b.length)return null;let d=0;for(let i=0;i<a.length;i++)d|=a[i]^b[i];if(d)return null;const v=JSON.parse(new TextDecoder().decode(fromB64url(p)));if(v.exp<=Date.now()/1000)return null;const user=await env.DB.prepare("SELECT id,name,email,role,active FROM team_users WHERE id=?").bind(v.uid).first();return user&&user.active&&user.role===v.role?user:null}catch{return null}}
+
 async function api(request, env) {
   const url = new URL(request.url);
   const studentResponse = await studentApi(request,env,url); if(studentResponse) return studentResponse;
@@ -167,6 +171,106 @@ async function api(request, env) {
     }
     return json({error:"Not found"},404);
   }
+
+  if (url.pathname === "/api/crm/login" && request.method === "POST") {
+    if(!env.DB||!env.SESSION_SECRET)return json({error:"CRM service is not configured."},503);
+    let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
+    const email=String(d.email||"").trim().toLowerCase(),password=String(d.password||"");
+    const u=await env.DB.prepare("SELECT id,name,email,password_hash,password_salt,role,active FROM team_users WHERE email=?").bind(email).first();
+    if(!u||!u.active||(await passwordHash(password,u.password_salt))!==u.password_hash)return json({error:"Email or password is incorrect."},401);
+    const token=await makeCrmSession(env,u);
+    return new Response(JSON.stringify({ok:true,user:{id:u.id,name:u.name,email:u.email,role:u.role}}),{headers:{"content-type":"application/json","cache-control":"no-store","set-cookie":"gg_crm="+token+"; HttpOnly; Secure; SameSite=Strict; Path=/api/crm; Max-Age=28800"}});
+  }
+  if(url.pathname==="/api/crm/logout"&&request.method==="POST")return new Response(JSON.stringify({ok:true}),{headers:{"content-type":"application/json","set-cookie":"gg_crm=; HttpOnly; Secure; SameSite=Strict; Path=/api/crm; Max-Age=0"}});
+  if(url.pathname==="/api/crm/session"&&request.method==="GET"){
+    if(await verifyAdmin(request,env))return json({authenticated:true,user:{name:"Owner",email:ADMIN_EMAIL,role:"owner"}});
+    const u=env.DB?await verifyCrmSession(request,env):null;
+    return json({authenticated:!!u,user:u?{id:u.id,name:u.name,email:u.email,role:u.role}:null});
+  }
+  if(url.pathname.startsWith("/api/crm/")){
+    if(!env.DB)return json({error:"CRM database is not configured."},503);
+    const owner=await verifyAdmin(request,env),user=owner?{id:null,name:"Owner",email:ADMIN_EMAIL,role:"owner"}:await verifyCrmSession(request,env);
+    if(!user)return json({error:"Please log in to the team workspace."},401);
+    const canManage=["owner","admin"].includes(user.role);
+    if(url.pathname==="/api/crm/team"&&request.method==="GET"){
+      if(!canManage)return json({error:"You do not have permission."},403);
+      const rows=await env.DB.prepare("SELECT id,name,email,role,active,created_at FROM team_users ORDER BY created_at DESC").all();return json({team:rows.results||[]});
+    }
+    if(url.pathname==="/api/crm/team"&&request.method==="POST"){
+      if(!canManage)return json({error:"You do not have permission."},403);
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
+      const name=String(d.name||"").trim().slice(0,100),email=String(d.email||"").trim().toLowerCase(),password=String(d.password||""),role=String(d.role||"counsellor");
+      if(name.length<2||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||password.length<12||password.length>128||!["admin","counsellor"].includes(role))return json({error:"Enter a valid name, email, role and password (12–128 characters)."},400);
+      const exists=await env.DB.prepare("SELECT id FROM team_users WHERE email=?").bind(email).first();if(exists)return json({error:"A team account with this email already exists."},409);
+      const id=crypto.randomUUID(),salt=randomToken(),hash=await passwordHash(password,salt);
+      await env.DB.prepare("INSERT INTO team_users(id,name,email,password_hash,password_salt,role) VALUES(?,?,?,?,?,?)").bind(id,name,email,hash,salt,role).run();
+      return json({ok:true,user:{id,name,email,role}},201);
+    }
+    if(url.pathname==="/api/crm/dashboard"&&request.method==="GET"){
+      const [leads,tasks,followups,stages]=await Promise.all([
+        env.DB.prepare("SELECT COUNT(*) n FROM enquiries").first(),
+        env.DB.prepare("SELECT COUNT(*) n FROM crm_tasks WHERE status IN ('open','in_progress')").first(),
+        env.DB.prepare("SELECT COUNT(*) n FROM enquiries WHERE next_follow_up_at<>'' AND datetime(next_follow_up_at)<=datetime('now','+1 day') AND crm_stage NOT IN ('won','lost')").first(),
+        env.DB.prepare("SELECT crm_stage stage,COUNT(*) count FROM enquiries GROUP BY crm_stage ORDER BY count DESC").all()
+      ]);
+      return json({metrics:{leads:leads?.n||0,openTasks:tasks?.n||0,followUpsDue:followups?.n||0},stages:stages.results||[]});
+    }
+    if(url.pathname==="/api/crm/leads"&&request.method==="GET"){
+      const rows=await env.DB.prepare("SELECT e.id,e.name,e.email,e.interest,e.country,e.message,e.status,e.crm_stage,e.priority,e.next_follow_up_at,e.source,e.assigned_to,e.created_at,e.updated_at,t.name assigned_name FROM enquiries e LEFT JOIN team_users t ON t.id=e.assigned_to ORDER BY e.updated_at DESC LIMIT 500").all();
+      const visible=canManage?rows.results||[]:(rows.results||[]).filter(x=>x.assigned_to===user.id);
+      return json({leads:visible});
+    }
+    const leadAssign=url.pathname.match(/^\\/api\\/crm\\/leads\\/([a-f0-9-]+)\\/assign$/i);
+    if(leadAssign&&request.method==="PATCH"){
+      if(!canManage)return json({error:"Only an admin can assign leads."},403);
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
+      const assigned=d.assigned_to?String(d.assigned_to):null;
+      if(assigned&&!await env.DB.prepare("SELECT id FROM team_users WHERE id=? AND active=1").bind(assigned).first())return json({error:"Team member not found."},404);
+      await env.DB.prepare("UPDATE enquiries SET assigned_to=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(assigned,leadAssign[1]).run();
+      await env.DB.prepare("INSERT INTO crm_activity(id,actor_id,lead_id,action,details) VALUES(?,?,?,'lead_assigned',?)").bind(crypto.randomUUID(),user.id,leadAssign[1],assigned||"Unassigned").run();return json({ok:true});
+    }
+    const leadStage=url.pathname.match(/^\\/api\\/crm\\/leads\\/([a-f0-9-]+)\\/stage$/i);
+    if(leadStage&&request.method==="PATCH"){
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
+      const stage=String(d.stage||"");if(!["new","contacted","counselling","shortlisting","application","offer","visa","won","lost"].includes(stage))return json({error:"Invalid pipeline stage."},400);
+      const lead=await env.DB.prepare("SELECT assigned_to FROM enquiries WHERE id=?").bind(leadStage[1]).first();if(!lead)return json({error:"Lead not found."},404);
+      if(!canManage&&lead.assigned_to!==user.id)return json({error:"You do not have access to this lead."},403);
+      await env.DB.prepare("UPDATE enquiries SET crm_stage=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(stage,leadStage[1]).run();
+      await env.DB.prepare("INSERT INTO crm_activity(id,actor_id,lead_id,action,details) VALUES(?,?,?,'stage_changed',?)").bind(crypto.randomUUID(),user.id,leadStage[1],stage).run();return json({ok:true});
+    }
+    const leadNotes=url.pathname.match(/^\\/api\\/crm\\/leads\\/([a-f0-9-]+)\\/notes$/i);
+    if(leadNotes&&request.method==="GET"){
+      const lead=await env.DB.prepare("SELECT assigned_to FROM enquiries WHERE id=?").bind(leadNotes[1]).first();if(!lead||(!canManage&&lead.assigned_to!==user.id))return json({error:"Lead not found."},404);
+      const rows=await env.DB.prepare("SELECT n.id,n.body,n.created_at,t.name author FROM crm_notes n LEFT JOIN team_users t ON t.id=n.author_id WHERE n.lead_id=? ORDER BY n.created_at DESC").bind(leadNotes[1]).all();return json({notes:rows.results||[]});
+    }
+    if(leadNotes&&request.method==="POST"){
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
+      const body=String(d.body||"").trim().slice(0,5000);if(!body)return json({error:"Write a note first."},400);
+      const lead=await env.DB.prepare("SELECT assigned_to FROM enquiries WHERE id=?").bind(leadNotes[1]).first();if(!lead||(!canManage&&lead.assigned_to!==user.id))return json({error:"Lead not found."},404);
+      await env.DB.prepare("INSERT INTO crm_notes(id,lead_id,author_id,body) VALUES(?,?,?,?)").bind(crypto.randomUUID(),leadNotes[1],user.id,body).run();
+      await env.DB.prepare("INSERT INTO crm_activity(id,actor_id,lead_id,action,details) VALUES(?,?,?,'note_added','Note added')").bind(crypto.randomUUID(),user.id,leadNotes[1]).run();return json({ok:true},201);
+    }
+    if(url.pathname==="/api/crm/tasks"&&request.method==="GET"){
+      const q=canManage?"SELECT a.*,u.name assigned_name FROM crm_tasks a LEFT JOIN team_users u ON u.id=a.assigned_to ORDER BY CASE a.status WHEN 'completed' THEN 1 ELSE 0 END,a.due_at ASC LIMIT 300":"SELECT a.*,u.name assigned_name FROM crm_tasks a LEFT JOIN team_users u ON u.id=a.assigned_to WHERE a.assigned_to=? ORDER BY CASE a.status WHEN 'completed' THEN 1 ELSE 0 END,a.due_at ASC LIMIT 300";
+      const rows=canManage?await env.DB.prepare(q).all():await env.DB.prepare(q).bind(user.id).all();return json({tasks:rows.results||[]});
+    }
+    if(url.pathname==="/api/crm/tasks"&&request.method==="POST"){
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
+      const title=String(d.title||"").trim().slice(0,180),description=String(d.description||"").trim().slice(0,3000),due=String(d.due_at||"").slice(0,30),assignee=canManage&&d.assigned_to?String(d.assigned_to):user.id,priority=["low","normal","high","urgent"].includes(d.priority)?d.priority:"normal";
+      if(!title)return json({error:"Task title is required."},400);
+      if(assignee&&!await env.DB.prepare("SELECT id FROM team_users WHERE id=? AND active=1").bind(assignee).first())return json({error:"Assignee not found."},404);
+      const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO crm_tasks(id,title,description,lead_id,assigned_to,created_by,due_at,priority) VALUES(?,?,?,?,?,?,?,?)").bind(id,title,description,d.lead_id||null,assignee,user.id,due,priority).run();return json({ok:true,id},201);
+    }
+    const taskUpdate=url.pathname.match(/^\\/api\\/crm\\/tasks\\/([a-f0-9-]+)$/i);
+    if(taskUpdate&&request.method==="PATCH"){
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
+      const task=await env.DB.prepare("SELECT assigned_to FROM crm_tasks WHERE id=?").bind(taskUpdate[1]).first();if(!task||(!canManage&&task.assigned_to!==user.id))return json({error:"Task not found."},404);
+      const status=String(d.status||"");if(!["open","in_progress","completed","cancelled"].includes(status))return json({error:"Invalid task status."},400);
+      await env.DB.prepare("UPDATE crm_tasks SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(status,taskUpdate[1]).run();return json({ok:true});
+    }
+    return json({error:"Not found."},404);
+  }
+
   return null;
 }
 export default {
