@@ -44,3 +44,14 @@
 
 ## Important
 Do not share the Resend API key or any login code in chat. The admin page uses the Worker's password login and signed HttpOnly session cookie. Do not expose `ADMIN_PASSWORD`, `SESSION_SECRET`, or `RESEND_API_KEY` in frontend code or chat. Restrict `/admin*` and `/api/admin/*` with Cloudflare Access as an additional security layer if available. Enquiries are stored in D1 even if an email notification temporarily fails.
+
+## CRM foundation
+
+The additive CRM schema is in `migrations/0003_crm_foundation.sql`. It creates lead, activity, task, university partner, finance and audit tables without deleting or replacing enquiry/student data.
+
+The founder CRM interface is served at `/crm/` and uses the existing signed admin session. CRM API routes are under `/api/admin/crm/*`. This first release is founder/admin-only; do not issue team credentials until role-aware team authentication and permissions are enabled. The team-members table is a schema foundation, not yet an active login system.
+
+Apply the CRM migration once after the student migration:
+```bash
+npx wrangler d1 migrations apply goglobaldatabase --remote
+```
