@@ -138,7 +138,7 @@ async function api(request, env) {
     let d; try { d=await request.json(); } catch { return json({error:"Invalid request"},400); }
     if (String(d.email||"").trim().toLowerCase()!==ADMIN_EMAIL || !(await passwordMatches(d.password||"",env.ADMIN_PASSWORD))) return json({error:"Email or password is incorrect."},401);
     const token=await makeSession(env);
-    return new Response(JSON.stringify({ok:true}),{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","set-cookie":`gg_admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=28800`}});
+    const response=new Response(JSON.stringify({ok:true}),{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","set-cookie":`gg_admin=${token}; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=28800`}});response.headers.append("set-cookie","gg_team=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0");return response;
   }
   if (url.pathname === "/api/admin/logout" && request.method === "POST") {
     return new Response(JSON.stringify({ok:true}),{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","set-cookie":"gg_admin=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0"}});
@@ -153,7 +153,7 @@ async function api(request, env) {
     const member=await env.DB.prepare("SELECT id,name,email,role,status,password_hash,password_salt FROM crm_team_members WHERE email=? COLLATE NOCASE").bind(email).first();
     if(!member||member.status!=="active"||!member.password_hash||!member.password_salt||(await passwordHash(password,member.password_salt))!==member.password_hash)return json({error:"Email or password is incorrect."},401);
     const token=await makeTeamSession(env,member);
-    return new Response(JSON.stringify({ok:true,name:member.name,role:member.role}),{headers:{"content-type":"application/json","cache-control":"no-store","set-cookie":"gg_team="+token+"; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=28800"}});
+    const response=new Response(JSON.stringify({ok:true,name:member.name,role:member.role}),{headers:{"content-type":"application/json","cache-control":"no-store","set-cookie":"gg_team="+token+"; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=28800"}});response.headers.append("set-cookie","gg_admin=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0");return response;
   }
   if(url.pathname==="/api/admin/team/session"&&request.method==="GET"){
     const member=await verifyTeam(request,env);return json({authenticated:!!member,member:member?{name:member.name,email:member.email,role:member.role}:null,admin:await verifyAdmin(request,env)});
