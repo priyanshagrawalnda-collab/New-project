@@ -33,7 +33,7 @@
    - `/admin*`
    - `/api/admin/*`
    
-   Use one application covering the hostname and these protected paths, or two applications if your dashboard requires separate path entries. Add an **Allow** policy for your exact `ADMIN_EMAIL` only. Do not protect `/api/enquiries`; the public contact form must remain accessible.
+   Use an Allow policy that includes the founder and every authorized staff email if you protect `/api/admin/*`; an allow-only-founder policy will block CRM staff accounts. Do not protect `/api/enquiries`; the public contact form must remain accessible.
 
 4. In Resend, verify the sending domain/address used for `EMAIL_FROM`. The notification recipient can remain `priyanshagrawa003@gmail.com`.
 
@@ -44,3 +44,26 @@
 
 ## Important
 Do not share the Resend API key or any login code in chat. The admin page uses the Worker's password login and signed HttpOnly session cookie. Do not expose `ADMIN_PASSWORD`, `SESSION_SECRET`, or `RESEND_API_KEY` in frontend code or chat. Restrict `/admin*` and `/api/admin/*` with Cloudflare Access as an additional security layer if available. Enquiries are stored in D1 even if an email notification temporarily fails.
+
+## CRM foundation
+
+The additive CRM schema is in `migrations/0003_crm_foundation.sql`. It creates lead, activity, task, university partner, finance and audit tables without deleting or replacing enquiry/student data.
+
+The CRM workspace is served at `/crm/`. Founder sign-in uses the existing signed admin session; staff sign-in uses a separate signed HttpOnly session backed by `crm_team_members`. CRM API routes are under `/api/admin/crm/*`.
+
+Team accounts are created from the **Team** tab after the CRM is deployed and the founder signs in. Set a temporary password of at least 12 characters and share it with the staff member through a secure channel. Staff can then sign in at the same `/crm/` page. Accounts can be suspended to revoke access. Password reset and email invitations are not yet implemented.
+
+Role access:
+- Owner: full access.
+- Admin: manage CRM and team accounts, but cannot create another admin.
+- Counsellor: leads and tasks.
+- Operations: overview, leads, tasks and university partners.
+- Finance: overview, partners and finance.
+- Marketing: read-only lead pipeline.
+
+The backend checks the active team account and role on every CRM request. Finance figures are not returned to operations or marketing users. Do not add a Cloudflare Access policy that allows only the founder email on `/api/admin/*`, because that would block staff sign-in; if Access is used, include the authorized staff identities too.
+
+Apply the CRM migration once after the student migration:
+```bash
+npx wrangler d1 migrations apply goglobaldatabase --remote
+```
