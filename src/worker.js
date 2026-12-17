@@ -6,7 +6,7 @@ async function sendMail(env, to, subject, html, textBody) {
   if (!res.ok) throw new Error("Email provider rejected the message");
   return res.json();
 }
-const ADMIN_EMAIL = "priyanshagrawa003@gmail.com";
+const ADMIN_EMAIL = "priyanshagrawal003@gmail.com";
 function b64urlBytes(bytes) { let s=""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"); }
 function fromB64url(s) { const v=s.replace(/-/g,"+").replace(/_/g,"/"); return Uint8Array.from(atob(v+"=".repeat((4-v.length%4)%4)),c=>c.charCodeAt(0)); }
 async function hmac(value, secret) {
@@ -41,7 +41,7 @@ function randomToken(){const b=crypto.getRandomValues(new Uint8Array(32));return
 async function digestHex(value){const b=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));return [...b].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromB64url(salt),iterations:210000,hash:"SHA-256"},key,256);return b64urlBytes(new Uint8Array(bits))}
 async function studentSession(env,id){const payload=b64urlBytes(new TextEncoder().encode(JSON.stringify({sid:id,exp:Math.floor(Date.now()/1000)+60*60*24*14})));return payload+"."+b64urlBytes(await hmac(payload,env.SESSION_SECRET))}
-async function verifyStudent(request,env){if(!env.SESSION_SECRET)return null;const m=(request.headers.get("Cookie")||"").match(/(?:^|;\\s*)gg_student=([^;]+)/);if(!m)return null;try{const [p,s]=m[1].split("."),a=await hmac(p,env.SESSION_SECRET),b=fromB64url(s);if(a.length!==b.length)return null;let d=0;for(let i=0;i<a.length;i++)d|=a[i]^b[i];if(d)return null;const v=JSON.parse(new TextDecoder().decode(fromB64url(p)));return v.exp>Date.now()/1000?v.sid:null}catch{return null}}
+async function verifyStudent(request,env){if(!env.SESSION_SECRET)return null;const m=(request.headers.get("Cookie")||"").match(/(?:^|;\s*)gg_student=([^;]+)/);if(!m)return null;try{const [p,s]=m[1].split("."),a=await hmac(p,env.SESSION_SECRET),b=fromB64url(s);if(a.length!==b.length)return null;let d=0;for(let i=0;i<a.length;i++)d|=a[i]^b[i];if(d)return null;const v=JSON.parse(new TextDecoder().decode(fromB64url(p)));return v.exp>Date.now()/1000?v.sid:null}catch{return null}}
 async function studentApi(request,env,url){
  if(!url.pathname.startsWith("/api/student/"))return null;
  if(!env.DB)return json({error:"Student service is not configured."},503);
@@ -49,7 +49,7 @@ async function studentApi(request,env,url){
  let d={};if(request.method==="POST"){try{d=await request.json()}catch{return json({error:"Invalid request."},400)}}
  if(route==="register"&&request.method==="POST"){
   const name=String(d.name||"").trim().slice(0,100),email=String(d.email||"").trim().toLowerCase(),password=String(d.password||""),country=String(d.country||"").trim().slice(0,100);
-  if(name.length<2||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254||password.length<10||password.length>128)return json({error:"Enter a valid name and email. Password must be 10–128 characters."},400);
+  if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||password.length<10||password.length>128)return json({error:"Enter a valid name and email. Password must be 10–128 characters."},400);
   const exists=await env.DB.prepare("SELECT id FROM students WHERE email=?").bind(email).first();if(exists)return json({error:"An account with this email already exists. Please log in or reset your password."},409);
   const id=crypto.randomUUID(),salt=randomToken(),hash=await passwordHash(password,salt);
   await env.DB.prepare("INSERT INTO students(id,name,email,password_hash,password_salt,country) VALUES(?,?,?,?,?,?)").bind(id,name,email,hash,salt,country).run();
@@ -89,7 +89,7 @@ async function studentApi(request,env,url){
   if(!sid)return json({error:"Please log in."},401);const student=await env.DB.prepare("SELECT id,name,email,country,created_at FROM students WHERE id=? AND email_verified=1").bind(sid).first();if(!student)return json({error:"Please log in."},401);const apps=await env.DB.prepare("SELECT id,university,course,destination,status,deadline,notes,created_at FROM student_applications WHERE student_id=? ORDER BY updated_at DESC").bind(sid).all();return json({student,applications:apps.results||[]});
  }
  if(route==="applications"&&request.method==="POST"){
-  if(!sid)return json({error:"Please log in."},401);const university=String(d.university||"").trim().slice(0,180),course=String(d.course||"").trim().slice(0,180),destination=String(d.destination||"").trim().slice(0,100),deadline=String(d.deadline||"").slice(0,10);if(!university)return json({error:"University is required."},400);if(deadline&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline))return json({error:"Invalid deadline."},400);await env.DB.prepare("INSERT INTO student_applications(id,student_id,university,course,destination,deadline) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),sid,university,course,destination,deadline).run();const apps=await env.DB.prepare("SELECT id,university,course,destination,status,deadline,notes,created_at FROM student_applications WHERE student_id=? ORDER BY updated_at DESC").bind(sid).all();return json({ok:true,applications:apps.results||[]},201);
+  if(!sid)return json({error:"Please log in."},401);const university=String(d.university||"").trim().slice(0,180),course=String(d.course||"").trim().slice(0,180),destination=String(d.destination||"").trim().slice(0,100),deadline=String(d.deadline||"").slice(0,10);if(!university)return json({error:"University is required."},400);if(deadline&&!/^\d{4}-\d{2}-\d{2}$/.test(deadline))return json({error:"Invalid deadline."},400);await env.DB.prepare("INSERT INTO student_applications(id,student_id,university,course,destination,deadline) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),sid,university,course,destination,deadline).run();const apps=await env.DB.prepare("SELECT id,university,course,destination,status,deadline,notes,created_at FROM student_applications WHERE student_id=? ORDER BY updated_at DESC").bind(sid).all();return json({ok:true,applications:apps.results||[]},201);
  }
  return json({error:"Not found."},404);
 }
