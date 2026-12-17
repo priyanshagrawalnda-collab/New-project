@@ -200,7 +200,8 @@ async function api(request, env) {
       await env.DB.prepare("INSERT INTO crm_audit_log(id,action,entity_type,entity_id,details_json) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),"team_member_status_changed","team_member",target.id,JSON.stringify({status:d.status})).run();
       return json({ok:true});
     }
-    if (url.pathname === "/api/admin/crm/overview" && request.method === "GET") {\n      if(!can("owner","admin","finance","operations"))return json({error:"You do not have permission to view the overview."},403);
+    if (url.pathname === "/api/admin/crm/overview" && request.method === "GET") {
+      if(!can("owner","admin","finance","operations"))return json({error:"You do not have permission to view the overview."},403);
       const [leads,tasks,partners,finance,stages] = await Promise.all([
         env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN stage NOT IN ('converted','lost') THEN 1 ELSE 0 END) AS active FROM crm_leads").first(),
         env.DB.prepare("SELECT COUNT(*) AS open FROM crm_tasks WHERE status IN ('open','in_progress')").first(),
@@ -210,11 +211,13 @@ async function api(request, env) {
       ]);
       return json({leads:leads||{total:0,active:0},tasks:tasks||{open:0},partners:partners||{total:0},finance:finance.results||[],stages:stages.results||[]});
     }
-    if (url.pathname === "/api/admin/crm/leads" && request.method === "GET") {\n      if(!can("owner","admin","counsellor","operations","marketing"))return json({error:"You do not have permission to view leads."},403);
+    if (url.pathname === "/api/admin/crm/leads" && request.method === "GET") {
+      if(!can("owner","admin","counsellor","operations","marketing"))return json({error:"You do not have permission to view leads."},403);
       const rows = await env.DB.prepare("SELECT l.*, t.name AS assignee_name FROM crm_leads l LEFT JOIN crm_team_members t ON t.id=l.assigned_to ORDER BY l.updated_at DESC LIMIT 500").all();
       return json({leads:rows.results||[]});
     }
-    if (url.pathname === "/api/admin/crm/leads" && request.method === "POST") {\n      if(!can("owner","admin","counsellor","operations"))return json({error:"You do not have permission to create leads."},403);
+    if (url.pathname === "/api/admin/crm/leads" && request.method === "POST") {
+      if(!can("owner","admin","counsellor","operations"))return json({error:"You do not have permission to create leads."},403);
       let d; try { d=await request.json(); } catch { return json({error:"Invalid request"},400); }
       const name=String(d.name||"").trim().slice(0,120), email=String(d.email||"").trim().toLowerCase().slice(0,254);
       if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({error:"A valid name and email are required."},400);
