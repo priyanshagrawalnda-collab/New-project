@@ -61,7 +61,7 @@ async function studentApi(request,env,url){
  }
  if(route==="verify"&&request.method==="GET"){
   const token=String(url.searchParams.get("token")||"");if(!token)return new Response("Invalid verification link.",{status:400});
-  const row=await env.DB.prepare("SELECT id,student_id FROM student_tokens WHERE token_hash=? AND purpose='verify_email' AND expires_at>datetime('now')").bind(await digestHex(token)).first();
+  const row=await env.DB.prepare("SELECT id,student_id FROM student_tokens WHERE token_hash=? AND purpose='verify_email' AND datetime(expires_at)>datetime('now')").bind(await digestHex(token)).first();
   if(!row)return new Response("This verification link is invalid or expired. Please register again or contact support.",{status:400});
   await env.DB.prepare("UPDATE students SET email_verified=1,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(row.student_id).run();await env.DB.prepare("DELETE FROM student_tokens WHERE id=?").bind(row.id).run();
   return Response.redirect(new URL("/student.html?verified=1",request.url).toString(),302);
@@ -69,7 +69,7 @@ async function studentApi(request,env,url){
  if(route==="login"&&request.method==="POST"){
   const email=String(d.email||"").trim().toLowerCase(),password=String(d.password||"");
   const s=await env.DB.prepare("SELECT id,password_hash,password_salt,email_verified FROM students WHERE email=?").bind(email).first();
-  if(!s||!(await passwordHash(password,s.password_salt)).localeCompare(s.password_hash)===0)return json({error:"Email or password is incorrect."},401);
+  if(!s||(await passwordHash(password,s.password_salt))!==s.password_hash)return json({error:"Email or password is incorrect."},401);
   if(!s.email_verified)return json({error:"Please verify your email first. Check your inbox for the verification link."},403);
   const token=await studentSession(env,s.id);return new Response(JSON.stringify({ok:true}),{headers:{"content-type":"application/json","cache-control":"no-store","set-cookie":"gg_student="+token+"; HttpOnly; Secure; SameSite=Lax; Path=/api/student; Max-Age=1209600"}});
  }
