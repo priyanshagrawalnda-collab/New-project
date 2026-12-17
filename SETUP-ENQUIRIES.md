@@ -45,6 +45,15 @@
 ## Important
 Do not share the Resend API key or any login code in chat. The admin page uses the Worker's password login and signed HttpOnly session cookie. Do not expose `ADMIN_PASSWORD`, `SESSION_SECRET`, or `RESEND_API_KEY` in frontend code or chat. Restrict `/admin*` and `/api/admin/*` with Cloudflare Access as an additional security layer if available. Enquiries are stored in D1 even if an email notification temporarily fails.
 
+## Production release
+
+The CRM foundation is deployed on the production Worker. Open the founder and staff workspace at:
+
+- `https://goglobalwithpriyansh.com/crm/`
+- Worker fallback: `https://global.priyanshagrawalnda.workers.dev/crm/`
+
+The production deployment uses the existing D1 binding and preserves the existing secret bindings. Sign in with the same founder credentials used for the existing admin workspace.
+
 ## CRM foundation
 
 The additive CRM schema is in `migrations/0003_crm_foundation.sql`. It creates lead, activity, task, university partner, finance and audit tables without deleting or replacing enquiry/student data.
