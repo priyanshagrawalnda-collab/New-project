@@ -220,6 +220,20 @@ async function api(request, env) {
       const rows = await env.DB.prepare("SELECT l.*, t.name AS assignee_name FROM crm_leads l LEFT JOIN crm_team_members t ON t.id=l.assigned_to ORDER BY l.updated_at DESC LIMIT 500").all();
       return json({leads:rows.results||[]});
     }
+    if (url.pathname === "/api/admin/crm/enquiries" && request.method === "GET") {
+      if(!can("owner","admin","counsellor","operations","marketing"))return json({error:"You do not have permission to view website enquiries."},403);
+      const rows=await env.DB.prepare("SELECT id,name,email,interest,country,message,status,created_at,updated_at FROM enquiries ORDER BY created_at DESC LIMIT 500").all();
+      return json({enquiries:rows.results||[]});
+    }
+    const crmEnquiryStatusMatch=url.pathname.match(/^\\/api\\/admin\\/crm\\/enquiries\\/([a-f0-9-]+)$/i);
+    if(crmEnquiryStatusMatch&&request.method==="PATCH"){
+      if(!can("owner","admin","counsellor","operations"))return json({error:"You do not have permission to update website enquiries."},403);
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request."},400)}
+      if(!["new","replied","follow-up","closed"].includes(d.status))return json({error:"Invalid enquiry status."},400);
+      const result=await env.DB.prepare("UPDATE enquiries SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(d.status,crmEnquiryStatusMatch[1]).run();
+      if(!result.meta?.changes)return json({error:"Enquiry not found."},404);
+      return json({ok:true});
+    }
     if (url.pathname === "/api/admin/crm/leads" && request.method === "POST") {
       if(!can("owner","admin","counsellor","operations"))return json({error:"You do not have permission to create leads."},403);
       let d; try { d=await request.json(); } catch { return json({error:"Invalid request"},400); }
