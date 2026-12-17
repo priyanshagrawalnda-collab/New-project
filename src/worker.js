@@ -39,7 +39,7 @@ async function passwordMatches(input,expected) {
 
 function randomToken(){const b=crypto.getRandomValues(new Uint8Array(32));return b64urlBytes(b)}
 async function digestHex(value){const b=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));return [...b].map(x=>x.toString(16).padStart(2,"0")).join("")}
-async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromB64url(salt),iterations:210000,hash:"SHA-256"},key,256);return b64urlBytes(new Uint8Array(bits))}
+async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromB64url(salt),iterations:100000,hash:"SHA-256"},key,256);return b64urlBytes(new Uint8Array(bits))}
 async function makeTeamSession(env,member){
   const payload=b64urlBytes(new TextEncoder().encode(JSON.stringify({uid:member.id,role:member.role,exp:Math.floor(Date.now()/1000)+8*60*60})));
   return payload+"."+b64urlBytes(await hmac(payload,env.SESSION_SECRET));
