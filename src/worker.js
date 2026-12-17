@@ -133,6 +133,87 @@ async function api(request, env) {
   if (url.pathname.startsWith("/api/admin/")) {
     if (!(await verifyAdmin(request, env))) return json({error:"Admin login required."},401);
     if (!env.DB) return json({error:"Database is not configured"},503);
+    // GO GLOBAL CRM APIs (owner-authenticated in this release)
+    if (url.pathname === "/api/admin/crm/overview" && request.method === "GET") {
+      const [leads,tasks,partners,finance,stages] = await Promise.all([
+        env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN stage NOT IN ('converted','lost') THEN 1 ELSE 0 END) AS active FROM crm_leads").first(),
+        env.DB.prepare("SELECT COUNT(*) AS open FROM crm_tasks WHERE status IN ('open','in_progress')").first(),
+        env.DB.prepare("SELECT COUNT(*) AS total FROM crm_university_partners WHERE status='active'").first(),
+        env.DB.prepare("SELECT currency, SUM(CASE WHEN entry_type IN ('student_fee','university_commission') AND status='paid' THEN amount_minor ELSE 0 END) AS paid_income, SUM(CASE WHEN entry_type='operating_cost' AND status='paid' THEN amount_minor ELSE 0 END) AS paid_costs, SUM(CASE WHEN status IN ('forecast','due','overdue') AND entry_type IN ('student_fee','university_commission') THEN amount_minor ELSE 0 END) AS pipeline_income FROM crm_finance_entries GROUP BY currency").all(),
+        env.DB.prepare("SELECT stage, COUNT(*) AS count FROM crm_leads GROUP BY stage").all()
+      ]);
+      return json({leads:leads||{total:0,active:0},tasks:tasks||{open:0},partners:partners||{total:0},finance:finance.results||[],stages:stages.results||[]});
+    }
+    if (url.pathname === "/api/admin/crm/leads" && request.method === "GET") {
+      const rows = await env.DB.prepare("SELECT l.*, t.name AS assignee_name FROM crm_leads l LEFT JOIN crm_team_members t ON t.id=l.assigned_to ORDER BY l.updated_at DESC LIMIT 500").all();
+      return json({leads:rows.results||[]});
+    }
+    if (url.pathname === "/api/admin/crm/leads" && request.method === "POST") {
+      let d; try { d=await request.json(); } catch { return json({error:"Invalid request"},400); }
+      const name=String(d.name||"").trim().slice(0,120), email=String(d.email||"").trim().toLowerCase().slice(0,254);
+      if(!name||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({error:"A valid name and email are required."},400);
+      const id=crypto.randomUUID(), stage=["new","contacted","qualified","consultation","application","offer","converted","lost"].includes(d.stage)?d.stage:"new";
+      const value=Math.max(0,Math.min(100000000000,Math.round(Number(d.estimated_value_minor)||0)));
+      await env.DB.prepare("INSERT INTO crm_leads(id,name,email,phone,source,service,target_country,stage,estimated_value_minor,currency,next_follow_up,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(id,name,email,String(d.phone||"").slice(0,40),String(d.source||"manual").slice(0,60),String(d.service||"").slice(0,120),String(d.target_country||"").slice(0,100),stage,value,String(d.currency||"GBP").slice(0,3).toUpperCase(),String(d.next_follow_up||"").slice(0,30),String(d.notes||"").slice(0,3000)).run();
+      await env.DB.prepare("INSERT INTO crm_activities(id,lead_id,type,body) VALUES(?,?,'system','Lead created')").bind(crypto.randomUUID(),id).run();
+      return json({ok:true,id},201);
+    }
+    const crmLeadMatch=url.pathname.match(/^\\/api\\/admin\\/crm\\/leads\\/([a-f0-9-]+)$/i);
+    if(crmLeadMatch&&request.method==="PATCH"){
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request"},400)}
+      const allowed={stage:["new","contacted","qualified","consultation","application","offer","converted","lost"]};
+      if(d.stage!==undefined&&!allowed.stage.includes(d.stage))return json({error:"Invalid lead stage."},400);
+      const existing=await env.DB.prepare("SELECT id,stage FROM crm_leads WHERE id=?").bind(crmLeadMatch[1]).first();
+      if(!existing)return json({error:"Lead not found."},404);
+      const stage=d.stage??existing.stage;
+      await env.DB.prepare("UPDATE crm_leads SET stage=?,assigned_to=?,next_follow_up=?,notes=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
+        .bind(stage,d.assigned_to===undefined?null:(String(d.assigned_to||"")||null),String(d.next_follow_up??"").slice(0,30),String(d.notes??"").slice(0,3000),crmLeadMatch[1]).run();
+      if(stage!==existing.stage)await env.DB.prepare("INSERT INTO crm_activities(id,lead_id,type,body) VALUES(?,?,'stage_change',?)").bind(crypto.randomUUID(),crmLeadMatch[1],"Stage changed to "+stage).run();
+      return json({ok:true});
+    }
+    if(url.pathname==="/api/admin/crm/tasks"&&request.method==="GET"){
+      const rows=await env.DB.prepare("SELECT * FROM crm_tasks ORDER BY CASE status WHEN 'open' THEN 0 WHEN 'in_progress' THEN 1 ELSE 2 END, due_at LIMIT 500").all();
+      return json({tasks:rows.results||[]});
+    }
+    if(url.pathname==="/api/admin/crm/tasks"&&request.method==="POST"){
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request"},400)}
+      const title=String(d.title||"").trim().slice(0,180);if(!title)return json({error:"Task title is required."},400);
+      const priority=["low","normal","high","urgent"].includes(d.priority)?d.priority:"normal",id=crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO crm_tasks(id,title,description,lead_id,due_at,priority) VALUES(?,?,?,?,?,?)").bind(id,title,String(d.description||"").slice(0,2000),String(d.lead_id||"")||null,String(d.due_at||"").slice(0,30),priority).run();
+      return json({ok:true,id},201);
+    }
+    const crmTaskMatch=url.pathname.match(/^\\/api\\/admin\\/crm\\/tasks\\/([a-f0-9-]+)$/i);
+    if(crmTaskMatch&&request.method==="PATCH"){
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request"},400)}
+      if(!["open","in_progress","done","cancelled"].includes(d.status))return json({error:"Invalid task status."},400);
+      await env.DB.prepare("UPDATE crm_tasks SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(d.status,crmTaskMatch[1]).run();
+      return json({ok:true});
+    }
+    if(url.pathname==="/api/admin/crm/partners"&&request.method==="GET"){
+      const rows=await env.DB.prepare("SELECT * FROM crm_university_partners ORDER BY name").all();return json({partners:rows.results||[]});
+    }
+    if(url.pathname==="/api/admin/crm/partners"&&request.method==="POST"){
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request"},400)}
+      const name=String(d.name||"").trim().slice(0,180);if(!name)return json({error:"University name is required."},400);
+      const rate=Math.max(0,Math.min(10000,Math.round(Number(d.commission_rate_basis_points)||0))),id=crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO crm_university_partners(id,name,country,website,contact_name,contact_email,commission_rate_basis_points,status,notes) VALUES(?,?,?,?,?,?,?,?,?)")
+        .bind(id,name,String(d.country||"").slice(0,100),String(d.website||"").slice(0,250),String(d.contact_name||"").slice(0,120),String(d.contact_email||"").slice(0,254),rate,["prospect","active","paused","inactive"].includes(d.status)?d.status:"prospect",String(d.notes||"").slice(0,2000)).run();
+      return json({ok:true,id},201);
+    }
+    if(url.pathname==="/api/admin/crm/finance"&&request.method==="GET"){
+      const rows=await env.DB.prepare("SELECT f.*,l.name AS lead_name,p.name AS partner_name FROM crm_finance_entries f LEFT JOIN crm_leads l ON l.id=f.lead_id LEFT JOIN crm_university_partners p ON p.id=f.partner_id ORDER BY f.created_at DESC LIMIT 500").all();
+      return json({entries:rows.results||[]});
+    }
+    if(url.pathname==="/api/admin/crm/finance"&&request.method==="POST"){
+      let d;try{d=await request.json()}catch{return json({error:"Invalid request"},400)}
+      if(!["student_fee","university_commission","refund","operating_cost"].includes(d.entry_type))return json({error:"Invalid finance category."},400);
+      const amount=Math.round(Number(d.amount_minor));if(!Number.isSafeInteger(amount)||amount<=0)return json({error:"Enter an amount greater than zero."},400);
+      const id=crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO crm_finance_entries(id,lead_id,partner_id,entry_type,description,amount_minor,currency,status,due_date) VALUES(?,?,?,?,?,?,?,?,?)")
+        .bind(id,String(d.lead_id||"")||null,String(d.partner_id||"")||null,d.entry_type,String(d.description||"").trim().slice(0,240),amount,String(d.currency||"GBP").slice(0,3).toUpperCase(),["forecast","due","paid","overdue","void"].includes(d.status)?d.status:"forecast",String(d.due_date||"").slice(0,10)).run();
+      return json({ok:true,id},201);
+    }
     if (url.pathname === "/api/admin/enquiries" && request.method === "GET") {
       const rows = await env.DB.prepare("SELECT id,name,email,interest,country,message,status,created_at FROM enquiries ORDER BY created_at DESC LIMIT 200").all();
       return json({enquiries:rows.results||[]});
