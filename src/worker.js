@@ -356,6 +356,7 @@ async function api(request, env) {
 }
 const SIDE_MENU_STYLE = `<style id="gg-side-menu-style">
 .gg-menu-trigger{display:inline-grid!important;place-items:center;width:42px;height:42px;border:1px solid #e5ddcd!important;border-radius:13px;background:#fff!important;color:#172338!important;font-size:25px!important;line-height:1;cursor:pointer}
+header .nav-actions>a.gg-menu-trigger{display:inline-grid!important;visibility:visible!important;opacity:1!important}
 .gg-menu-overlay{position:fixed;inset:0;background:rgba(9,18,33,.48);z-index:90;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s}
 .gg-side-drawer{position:fixed;z-index:91;right:0;top:0;height:100vh;height:100dvh;width:min(390px,88vw);background:#fbfaf6;box-shadow:-24px 0 70px rgba(9,18,33,.2);transform:translateX(105%);transition:transform .28s ease;padding:26px;display:flex;flex-direction:column;overflow:auto;visibility:hidden}
 .gg-side-drawer:target{transform:translateX(0);visibility:visible}
