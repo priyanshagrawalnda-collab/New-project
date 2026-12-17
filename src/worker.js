@@ -36,8 +36,67 @@ async function passwordMatches(input,expected) {
   const b=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(expected))));
   let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;
 }
+
+function randomToken(){const b=crypto.getRandomValues(new Uint8Array(32));return b64urlBytes(b)}
+async function digestHex(value){const b=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));return [...b].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromB64url(salt),iterations:210000,hash:"SHA-256"},key,256);return b64urlBytes(new Uint8Array(bits))}
+async function studentSession(env,id){const payload=b64urlBytes(new TextEncoder().encode(JSON.stringify({sid:id,exp:Math.floor(Date.now()/1000)+60*60*24*14})));return payload+"."+b64urlBytes(await hmac(payload,env.SESSION_SECRET))}
+async function verifyStudent(request,env){if(!env.SESSION_SECRET)return null;const m=(request.headers.get("Cookie")||"").match(/(?:^|;\\s*)gg_student=([^;]+)/);if(!m)return null;try{const [p,s]=m[1].split("."),a=await hmac(p,env.SESSION_SECRET),b=fromB64url(s);if(a.length!==b.length)return null;let d=0;for(let i=0;i<a.length;i++)d|=a[i]^b[i];if(d)return null;const v=JSON.parse(new TextDecoder().decode(fromB64url(p)));return v.exp>Date.now()/1000?v.sid:null}catch{return null}}
+async function studentApi(request,env,url){
+ if(!url.pathname.startsWith("/api/student/"))return null;
+ if(!env.DB)return json({error:"Student service is not configured."},503);
+ const route=url.pathname.slice("/api/student/".length);
+ let d={};if(request.method==="POST"){try{d=await request.json()}catch{return json({error:"Invalid request."},400)}}
+ if(route==="register"&&request.method==="POST"){
+  const name=String(d.name||"").trim().slice(0,100),email=String(d.email||"").trim().toLowerCase(),password=String(d.password||""),country=String(d.country||"").trim().slice(0,100);
+  if(name.length<2||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254||password.length<10||password.length>128)return json({error:"Enter a valid name and email. Password must be 10–128 characters."},400);
+  const exists=await env.DB.prepare("SELECT id FROM students WHERE email=?").bind(email).first();if(exists)return json({error:"An account with this email already exists. Please log in or reset your password."},409);
+  const id=crypto.randomUUID(),salt=randomToken(),hash=await passwordHash(password,salt);
+  await env.DB.prepare("INSERT INTO students(id,name,email,password_hash,password_salt,country) VALUES(?,?,?,?,?,?)").bind(id,name,email,hash,salt,country).run();
+  const token=randomToken(),tokenHash=await digestHex(token),expires=new Date(Date.now()+24*60*60*1000).toISOString();
+  await env.DB.prepare("INSERT INTO student_tokens(id,student_id,token_hash,purpose,expires_at) VALUES(?,?,?,'verify_email',?)").bind(crypto.randomUUID(),id,tokenHash,expires).run();
+  const link=new URL("/api/student/verify",request.url);link.searchParams.set("token",token);
+  try{await sendMail(env,email,"Verify your GO GLOBAL account",'<p>Hi '+esc(name)+',</p><p>Please verify your email to activate your GO GLOBAL student account.</p><p><a href="'+link.toString()+'">Verify my email</a></p><p>This link expires in 24 hours.</p>',"Verify your account: "+link.toString())}catch{return json({error:"Your account was created but the verification email could not be sent. Please contact support before trying again."},503)}
+  return json({ok:true,message:"Account created. Check your inbox (and spam folder) for the verification link."},201);
+ }
+ if(route==="verify"&&request.method==="GET"){
+  const token=String(url.searchParams.get("token")||"");if(!token)return new Response("Invalid verification link.",{status:400});
+  const row=await env.DB.prepare("SELECT id,student_id FROM student_tokens WHERE token_hash=? AND purpose='verify_email' AND expires_at>datetime('now')").bind(await digestHex(token)).first();
+  if(!row)return new Response("This verification link is invalid or expired. Please register again or contact support.",{status:400});
+  await env.DB.prepare("UPDATE students SET email_verified=1,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(row.student_id).run();await env.DB.prepare("DELETE FROM student_tokens WHERE id=?").bind(row.id).run();
+  return Response.redirect(new URL("/student.html?verified=1",request.url).toString(),302);
+ }
+ if(route==="login"&&request.method==="POST"){
+  const email=String(d.email||"").trim().toLowerCase(),password=String(d.password||"");
+  const s=await env.DB.prepare("SELECT id,password_hash,password_salt,email_verified FROM students WHERE email=?").bind(email).first();
+  if(!s||!(await passwordHash(password,s.password_salt)).localeCompare(s.password_hash)===0)return json({error:"Email or password is incorrect."},401);
+  if(!s.email_verified)return json({error:"Please verify your email first. Check your inbox for the verification link."},403);
+  const token=await studentSession(env,s.id);return new Response(JSON.stringify({ok:true}),{headers:{"content-type":"application/json","cache-control":"no-store","set-cookie":"gg_student="+token+"; HttpOnly; Secure; SameSite=Lax; Path=/api/student; Max-Age=1209600"}});
+ }
+ if(route==="logout"&&request.method==="POST")return new Response(JSON.stringify({ok:true}),{headers:{"content-type":"application/json","set-cookie":"gg_student=; HttpOnly; Secure; SameSite=Lax; Path=/api/student; Max-Age=0"}});
+ if(route==="forgot"&&request.method==="POST"){
+  const email=String(d.email||"").trim().toLowerCase(),s=await env.DB.prepare("SELECT id,name FROM students WHERE email=?").bind(email).first();
+  if(s){await env.DB.prepare("DELETE FROM student_tokens WHERE student_id=? AND purpose='reset_password'").bind(s.id).run();const token=randomToken(),expires=new Date(Date.now()+60*60*1000).toISOString();await env.DB.prepare("INSERT INTO student_tokens(id,student_id,token_hash,purpose,expires_at) VALUES(?,?,?,'reset_password',?)").bind(crypto.randomUUID(),s.id,await digestHex(token),expires).run();const link=new URL("/student.html",request.url);link.searchParams.set("reset",token);try{await sendMail(env,email,"Reset your GO GLOBAL password",'<p>Hi '+esc(s.name)+',</p><p><a href="'+link.toString()+'">Reset your password</a></p><p>This link expires in one hour.</p>',"Reset your password: "+link.toString())}catch{}}
+  return json({ok:true,message:"If an account exists for that email, a password reset link will be sent."});
+ }
+ if(route==="reset"&&request.method==="POST"){
+  const token=String(d.token||""),password=String(d.password||"");if(password.length<10||password.length>128)return json({error:"Password must be 10–128 characters."},400);
+  const row=await env.DB.prepare("SELECT id,student_id FROM student_tokens WHERE token_hash=? AND purpose='reset_password' AND expires_at>datetime('now')").bind(await digestHex(token)).first();if(!row)return json({error:"Reset link is invalid or expired."},400);
+  const salt=randomToken(),hash=await passwordHash(password,salt);await env.DB.prepare("UPDATE students SET password_hash=?,password_salt=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(hash,salt,row.student_id).run();await env.DB.prepare("DELETE FROM student_tokens WHERE student_id=? AND purpose='reset_password'").bind(row.student_id).run();return json({ok:true});
+ }
+ const sid=await verifyStudent(request,env);
+ if(route==="me"&&request.method==="GET"){
+  if(!sid)return json({error:"Please log in."},401);const student=await env.DB.prepare("SELECT id,name,email,country,created_at FROM students WHERE id=? AND email_verified=1").bind(sid).first();if(!student)return json({error:"Please log in."},401);const apps=await env.DB.prepare("SELECT id,university,course,destination,status,deadline,notes,created_at FROM student_applications WHERE student_id=? ORDER BY updated_at DESC").bind(sid).all();return json({student,applications:apps.results||[]});
+ }
+ if(route==="applications"&&request.method==="POST"){
+  if(!sid)return json({error:"Please log in."},401);const university=String(d.university||"").trim().slice(0,180),course=String(d.course||"").trim().slice(0,180),destination=String(d.destination||"").trim().slice(0,100),deadline=String(d.deadline||"").slice(0,10);if(!university)return json({error:"University is required."},400);if(deadline&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline))return json({error:"Invalid deadline."},400);await env.DB.prepare("INSERT INTO student_applications(id,student_id,university,course,destination,deadline) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),sid,university,course,destination,deadline).run();const apps=await env.DB.prepare("SELECT id,university,course,destination,status,deadline,notes,created_at FROM student_applications WHERE student_id=? ORDER BY updated_at DESC").bind(sid).all();return json({ok:true,applications:apps.results||[]},201);
+ }
+ return json({error:"Not found."},404);
+}
+
 async function api(request, env) {
   const url = new URL(request.url);
+  const studentResponse = await studentApi(request,env,url); if(studentResponse) return studentResponse;
   if (url.pathname === "/api/enquiries" && request.method === "POST") {
     let d; try { d = await request.json(); } catch { return json({error:"Invalid request"},400); }
     if (d.website) return json({ok:true});
