@@ -375,7 +375,7 @@ header .nav-actions>a.gg-menu-trigger{display:inline-grid!important;visibility:v
 .gg-drawer-note p{font-size:11px;color:#c2ccda;line-height:1.7}
 @media(min-width:761px){header .nav-actions{display:flex!important;align-items:center!important}}
 </style>`;
-const SIDE_MENU_HTML = `<aside class="gg-side-drawer" id="ggSideDrawer" aria-label="Company menu">
+const SIDE_MENU_HTML = `<a href="#ggSideDrawer" aria-label="Open company menu" style="position:fixed!important;top:18px!important;right:18px!important;z-index:10000!important;display:flex!important;align-items:center!important;justify-content:center!important;width:48px!important;height:48px!important;border:1px solid #d8c8a6!important;border-radius:14px!important;background:#fff!important;color:#172338!important;font:700 28px/1 Arial,sans-serif!important;box-shadow:0 8px 24px rgba(9,18,33,.18)!important;text-decoration:none!important;cursor:pointer!important">⋮</a><aside class="gg-side-drawer" id="ggSideDrawer" aria-label="Company menu">
 <div class="gg-drawer-top"><div class="gg-drawer-brand">GOGLOBAL<small>COMPANY & TEAM</small></div><a class="gg-drawer-close" href="#" aria-label="Close menu">×</a></div>
 <div class="gg-drawer-label">EXPLORE</div><nav class="gg-drawer-links">
 <a href="#home">Overview <span>↗</span></a>
