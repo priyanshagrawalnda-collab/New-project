@@ -358,7 +358,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if ((url.pathname === "/crm" || url.pathname === "/crm/" || url.pathname === "/crm/index.html") && request.method === "GET") return new Response(CRM_HTML,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-cache"}});
-    if ((url.pathname === "/" || url.pathname === "/index.html") && request.method === "GET") { const response=await env.ASSETS.fetch(request); if ((response.headers.get("content-type")||"").includes("text/html")) return new HTMLRewriter().on("head",{element(element){element.append(HOME_NAV_FIX,{html:true});}}).transform(response); return response; }
+    if ((url.pathname === "/" || url.pathname === "/index.html") && request.method === "GET") { const response=await env.ASSETS.fetch(request); if ((response.headers.get("content-type")||"").includes("text/html")) return new HTMLRewriter().on("head",{element(element){element.append(HOME_NAV_FIX,{html:true});}}).on("nav#navlinks",{element(element){element.setInnerContent('<a href="#study">Study Abroad</a><a href="#appointments">Booking</a><a href="/admin/">Admin Login</a><a href="#resources">Resources</a><a href="#academy">Academy</a>',{html:true});}}).on(".nav-actions",{element(element){element.setInnerContent('<button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>',{html:true});}}).transform(response); return response; }
     if (url.pathname.startsWith("/api/")) {
       try { const response = await api(request,env); if (response) return response; }
       catch (error) {
