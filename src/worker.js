@@ -46,7 +46,7 @@ async function makeTeamSession(env,member){
 }
 async function verifyTeam(request,env){
   if(!env.DB||!env.SESSION_SECRET)return null;
-  const m=(request.headers.get("Cookie")||"").match(/(?:^|;\\s*)gg_team=([^;]+)/);if(!m)return null;
+  const m=(request.headers.get("Cookie")||"").match(/(?:^|;\s*)gg_team=([^;]+)/);if(!m)return null;
   try{
     const [p,s]=m[1].split("."),a=await hmac(p,env.SESSION_SECRET),b=fromB64url(s);
     if(a.length!==b.length)return null;let d=0;for(let i=0;i<a.length;i++)d|=a[i]^b[i];if(d)return null;
