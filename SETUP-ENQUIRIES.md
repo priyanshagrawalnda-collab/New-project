@@ -49,7 +49,19 @@ Do not share the Resend API key or any login code in chat. The admin page uses t
 
 The additive CRM schema is in `migrations/0003_crm_foundation.sql`. It creates lead, activity, task, university partner, finance and audit tables without deleting or replacing enquiry/student data.
 
-The founder CRM interface is served at `/crm/` and uses the existing signed admin session. CRM API routes are under `/api/admin/crm/*`. This first release is founder/admin-only; do not issue team credentials until role-aware team authentication and permissions are enabled. The team-members table is a schema foundation, not yet an active login system.
+The CRM workspace is served at `/crm/`. Founder sign-in uses the existing signed admin session; staff sign-in uses a separate signed HttpOnly session backed by `crm_team_members`. CRM API routes are under `/api/admin/crm/*`.
+
+Team accounts are created from the **Team** tab after the CRM is deployed and the founder signs in. Set a temporary password of at least 12 characters and share it with the staff member through a secure channel. Staff can then sign in at the same `/crm/` page. Accounts can be suspended to revoke access. Password reset and email invitations are not yet implemented.
+
+Role access:
+- Owner: full access.
+- Admin: manage CRM and team accounts, but cannot create another admin.
+- Counsellor: leads and tasks.
+- Operations: overview, leads, tasks and university partners.
+- Finance: overview, partners and finance.
+- Marketing: read-only lead pipeline.
+
+The backend checks the active team account and role on every CRM request. Finance figures are not returned to operations or marketing users. Do not add a Cloudflare Access policy that allows only the founder email on `/api/admin/*`, because that would block staff sign-in; if Access is used, include the authorized staff identities too.
 
 Apply the CRM migration once after the student migration:
 ```bash
