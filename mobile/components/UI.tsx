@@ -1,0 +1,7 @@
+import { ReactNode } from "react";
+import { Pressable, Text, View, ViewStyle } from "react-native";
+import { COLORS } from "../lib/theme";
+export function Eyebrow({ children }: { children: ReactNode }) { return <Text style={{ color: "#987744", fontFamily: "DMSans_700Bold", fontSize: 10, letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>{children}</Text>; }
+export function SectionTitle({ title, subtitle }: { title: string; subtitle?: string }) { return <View style={{ marginBottom: 18 }}><Text style={{ color: COLORS.ink, fontFamily: "Manrope_800ExtraBold", fontSize: 24, lineHeight: 30 }}>{title}</Text>{subtitle ? <Text style={{ color: COLORS.muted, fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 20, marginTop: 6 }}>{subtitle}</Text> : null}</View>; }
+export function PrimaryButton({ title, onPress, style }: { title: string; onPress: () => void; style?: ViewStyle }) { return <Pressable onPress={onPress} style={({ pressed }) => [{ backgroundColor: COLORS.gold, paddingVertical: 15, paddingHorizontal: 20, borderRadius: 30, alignItems: "center", opacity: pressed ? .82 : 1 }, style]}><Text style={{ color: COLORS.ink, fontFamily: "DMSans_700Bold", fontSize: 13 }}>{title}</Text></Pressable>; }
+export function Surface({ children, style }: { children: ReactNode; style?: ViewStyle }) { return <View style={[{ backgroundColor: COLORS.white, borderColor: COLORS.line, borderWidth: 1, borderRadius: 18, padding: 18 }, style]}>{children}</View>; }
